@@ -28,3 +28,6 @@ Thumbs.db
 .vscode/
 *.suo
 *.swp
+
+# 🤖 5. Local AI Agent Tooling
+skills-lock.json
