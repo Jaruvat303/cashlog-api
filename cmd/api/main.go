@@ -8,6 +8,7 @@ import (
 	"github.com/Jaruvat303/cashlog/internal/delivery/http/middleware"
 	"github.com/Jaruvat303/cashlog/internal/delivery/http/router"
 	"github.com/Jaruvat303/cashlog/internal/delivery/http/v1/handler"
+	"github.com/Jaruvat303/cashlog/internal/infrastructure/fx"
 	geminiClient "github.com/Jaruvat303/cashlog/internal/infrastructure/gemini"
 	"github.com/Jaruvat303/cashlog/internal/repository/postgres"
 	"github.com/Jaruvat303/cashlog/internal/repository/redis"
@@ -64,9 +65,10 @@ func main() {
 
 	categoryRepository := postgres.NewGORMCategoryRepository(db, appLogger)
 	accountRepository := postgres.NewGORMAccountRepository(db, appLogger)
+	fxProvider := fx.NewFrankfurterProvider(fx.NewRedisRateCache(rdb), cfg.FXFallbackUSDTHB, appLogger)
 
 	// Inject เลเยอร์นอกเข้าไปใน Layer Usecase
-	txUsecase := usecase.NewTransactionUsecase(txRepository, cacheRepository, geminiClient, accountRepository, categoryRepository, cfg.OwnerNameAliases, appLogger)
+	txUsecase := usecase.NewTransactionUsecase(txRepository, cacheRepository, geminiClient, accountRepository, categoryRepository, fxProvider, cfg.OwnerNameAliases, appLogger)
 	catUsecase := usecase.NewCategoryUsecase(categoryRepository, appLogger)
 	accUsecase := usecase.NewAccountUsecase(accountRepository, appLogger)
 

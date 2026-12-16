@@ -474,6 +474,28 @@ func TestUplaodSlipAndLog(t *testing.T) {
 			expectedStatus: fiber.StatusOK,
 			expectedBody:   `"message":"Transaction processed successfully (skipped or duplicate caught early)"`,
 		},
+		{
+			name:      "5. Error - In-Flight Lock Contention returns 503 SLIP_PROCESSING_IN_FLIGHT",
+			imageName: "slip_07.jpg",
+			hasImage:  true,
+			setupMock: func(uc *domain.TransactionUsecaseMock) {
+				mockImageByte := []byte("fake-image-bytes")
+				uc.On("SyncTransaction", mock.Anything, mockImageByte, "slip_07.jpg").Return(nil, domain.ErrSlipProcessingInFlight)
+			},
+			expectedStatus: fiber.StatusServiceUnavailable,
+			expectedBody:   `"error_code":"SLIP_PROCESSING_IN_FLIGHT"`,
+		},
+		{
+			name:      "6. Error - DB Unique Constraint returns 409 DUPLICATE_RESOURCE",
+			imageName: "slip_08.jpg",
+			hasImage:  true,
+			setupMock: func(uc *domain.TransactionUsecaseMock) {
+				mockImageByte := []byte("fake-image-bytes")
+				uc.On("SyncTransaction", mock.Anything, mockImageByte, "slip_08.jpg").Return(nil, domain.ErrDuplicateRequest)
+			},
+			expectedStatus: fiber.StatusConflict,
+			expectedBody:   `"error_code":"DUPLICATE_RESOURCE"`,
+		},
 	}
 
 	for _, tt := range tests {
@@ -522,4 +544,51 @@ func TestUplaodSlipAndLog(t *testing.T) {
 
 		})
 	}
+}
+
+func TestGlobalErrorHandler_NewMappings(t *testing.T) {
+	t.Run("ErrCategoryTypeMismatch maps to 400 CATEGORY_TYPE_MISMATCH", func(t *testing.T) {
+		mockUsecase := new(domain.TransactionUsecaseMock)
+		mockLog := logger.NewNopLogger()
+		app := newTestApp(mockLog)
+
+		mockUsecase.On("CreateTransaction", mock.Anything, mock.Anything).
+			Return(nil, domain.ErrCategoryTypeMismatch)
+
+		txHandler := handler.NewTransactionHandler(mockUsecase, mockLog)
+		app.Post("/api/v1/transactions", txHandler.CreateTransaction)
+
+		payload := `{"amount":100,"transaction_type":"expense","account_id":1,"category_id":5}`
+		req := httptest.NewRequest("POST", "/api/v1/transactions", bytes.NewBufferString(payload))
+		req.Header.Set("Content-Type", "application/json")
+
+		resp, err := app.Test(req, -1)
+		assert.NoError(t, err)
+		assert.Equal(t, fiber.StatusBadRequest, resp.StatusCode)
+
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		assert.Contains(t, string(bodyBytes), `"error_code":"CATEGORY_TYPE_MISMATCH"`)
+		mockUsecase.AssertExpectations(t)
+	})
+
+	t.Run("ErrTimeout maps to 504 DATABASE_TIMEOUT", func(t *testing.T) {
+		mockUsecase := new(domain.TransactionUsecaseMock)
+		mockLog := logger.NewNopLogger()
+		app := newTestApp(mockLog)
+
+		mockUsecase.On("GetDashboardSummary", mock.Anything, "monthly", 6, 2026).
+			Return(nil, domain.ErrTimeout)
+
+		txHandler := handler.NewTransactionHandler(mockUsecase, mockLog)
+		app.Get("/api/v1/transactions/summary", txHandler.GetDashboardSummary)
+
+		req := httptest.NewRequest("GET", "/api/v1/transactions/summary?scope=monthly&month=6&year=2026", nil)
+		resp, err := app.Test(req, -1)
+		assert.NoError(t, err)
+		assert.Equal(t, fiber.StatusGatewayTimeout, resp.StatusCode)
+
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		assert.Contains(t, string(bodyBytes), `"error_code":"DATABASE_TIMEOUT"`)
+		mockUsecase.AssertExpectations(t)
+	})
 }

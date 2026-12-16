@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"testing"
 	"time"
 
@@ -101,7 +100,7 @@ func TestFetchTransactions(t *testing.T) {
 
 			tt.setupMock(mockRepo, mockCacheRepo)
 
-			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCacheRepo, mockGemini, nil, nil, nil, mockLogger)
+			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCacheRepo, mockGemini, nil, nil, nil, nil, mockLogger)
 
 			// Act
 			result, err := txUsecase.FetchTransactions(ctx, tt.input)
@@ -190,7 +189,7 @@ func TestGetDashboardSummary(t *testing.T) {
 			year:  2026,
 			setupMock: func(repo *domain.TransactionRepositoryMock, cache *domain.TransactionCacheRepositoryMock) {
 				ctx := mock.Anything
-				periodKey := "summary:year:2026"
+				periodKey := "summary:yearly:2026"
 
 				// กำหนดวันเริ่มต้นและวันสุดท้าย
 				startDate := time.Date(2026, time.January, 1, 0, 0, 0, 0, timeutil.BangKokLoc)
@@ -251,7 +250,7 @@ func TestGetDashboardSummary(t *testing.T) {
 
 			logger.InitLogger("development")
 			// นำ Mock ไปใส่ใน usecase
-			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, nil, nil, mockLogger)
+			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, nil, nil, nil, mockLogger)
 
 			// Act
 			result, err := txUsecase.GetDashboardSummary(ctx, tt.scope, tt.month, tt.year)
@@ -331,7 +330,7 @@ func TestDeleteTransaction(t *testing.T) {
 
 			ctx := context.Background()
 
-			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, nil, nil, mockLogger)
+			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, nil, nil, nil, mockLogger)
 
 			// Act
 			err := uc.DeleteTransaction(ctx, tt.id)
@@ -415,7 +414,7 @@ func TestCreateTransaction(t *testing.T) {
 
 			tt.setupMock(mockRepo, mockCache, mockAccount, mockCategory)
 
-			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, mockCategory, nil, mockLogger)
+			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, mockCategory, nil, nil, mockLogger)
 
 			// Act
 			result, err := uc.CreateTransaction(ctx, tt.input)
@@ -549,7 +548,7 @@ func TestUpdateTransaction(t *testing.T) {
 
 			tt.setupMock(mockRepo, mockCache, mockCategory)
 
-			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, mockCategory, nil, mockLogger)
+			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, nil, mockCategory, nil, nil, mockLogger)
 
 			// Act
 			result, err := uc.UpdateTransaction(ctx, tt.id, tt.input)
@@ -816,7 +815,7 @@ func TestUpdateTransaction_TransactionTypeConversion(t *testing.T) {
 
 			tt.setupMock(mockRepo, mockCache, mockAccount, mockCategory)
 
-			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, mockCategory, nil, mockLogger)
+			uc := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, mockCategory, nil, nil, mockLogger)
 
 			// Act
 			result, err := uc.UpdateTransaction(ctx, tt.id, tt.input)
@@ -844,18 +843,24 @@ func TestUpdateTransaction_TransactionTypeConversion(t *testing.T) {
 func TestSyncTransaction(t *testing.T) {
 	ctx := context.Background()
 	fakeBytes := []byte("fake-image-data")
-	aiDate := "2006-01-02 15:04:05"
+	aiDate := "2026-12-13 15:04:05"
 	mockTime, _ := timeutil.ParseAISlipTime(aiDate)
+	ownerAliases := []string{"jaruvat", "จารุวัฒน์"}
+	dimeAccounts := []domain.Account{
+		{ID: 1, Name: "Dime Save", MatchingKeywords: domain.StringSlice{"Dime! Save", "Dime Save", "Dime"}, IsActive: true},
+		{ID: 2, Name: "Dime FCD", MatchingKeywords: domain.StringSlice{"Dime! FCD", "Dime FCD"}, IsActive: true},
+		{ID: 3, Name: "Dime USD", MatchingKeywords: domain.StringSlice{"Dime! USD", "Dime USD"}, IsActive: true},
+	}
 
 	tests := []struct {
 		name           string
 		imageBytes     []byte
 		localImageName string
-		setupMock      func(repo *domain.TransactionRepositoryMock, cache *domain.TransactionCacheRepositoryMock, gemini *domain.GeminiSlipRepositoryMock, account *domain.AccountRepositoryMock)
+		setupMock      func(repo *domain.TransactionRepositoryMock, cache *domain.TransactionCacheRepositoryMock, gemini *domain.GeminiSlipRepositoryMock, account *domain.AccountRepositoryMock, fxMock *domain.ExchangeRateProviderMock)
 		expectedAssert func(t *testing.T, result *domain.Transaction, err error)
 	}{
 		{
-			name:           "1. Early Short-Circuit - ไฟล์เคยประมวลผลแล้ว",
+			name:           "1. Early Short-Circuit - ไฟล์เคยประมวลผลแล้วใน Redis",
 			imageBytes:     fakeBytes,
 			localImageName: "already_done.jpg",
 			setupMock: func(
@@ -863,11 +868,9 @@ func TestSyncTransaction(t *testing.T) {
 				cache *domain.TransactionCacheRepositoryMock,
 				gemini *domain.GeminiSlipRepositoryMock,
 				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
 			) {
-				// จำลองว่า CheckFileExists เจอไฟล์นี้แล้ว (true,nil)
 				cache.On("CheckFileExists", ctx, "already_done.jpg").Return(true, nil)
-
-				// ส่วนอื่นจะไม่ได้ทำงานทันที
 			},
 			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
 				assert.NoError(t, err)
@@ -875,7 +878,68 @@ func TestSyncTransaction(t *testing.T) {
 			},
 		},
 		{
-			name:           "2. Gemini Extraction Failed - ส่งหา AI แล้วพัง",
+			name:           "2. DB Fallback Short-Circuit - Redis error แต่พบไฟล์ซ้ำใน DB (ไม่เรียก Gemini)",
+			imageBytes:     fakeBytes,
+			localImageName: "already_in_db.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "already_in_db.jpg").Return(false, errors.New("redis down"))
+				repo.On("ExistsByLocalImageName", ctx, "already_in_db.jpg").Return(true, nil)
+				cache.On("SetFileCache", ctx, "already_in_db.jpg").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				assert.Nil(t, result)
+			},
+		},
+		{
+			name:           "3. Fail-Fast DB Down - GetAllActive ล้มเหลวก่อนเรียก Gemini (ไม่เสียโควตา AI)",
+			imageBytes:     fakeBytes,
+			localImageName: "db_down_slip.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "db_down_slip.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "db_down_slip.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(nil, domain.ErrInternalDB)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.ErrorIs(t, err, domain.ErrInternalDB)
+				assert.Nil(t, result)
+			},
+		},
+		{
+			name:           "4. In-Flight Lock Contention - Request ซ้ำวิ่งเข้ามาชนระหว่างประมวลผล (ไม่เรียก Gemini)",
+			imageBytes:     fakeBytes,
+			localImageName: "inflight_slip.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "inflight_slip.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "inflight_slip.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
+				cache.On("AcquireFileLock", ctx, "inflight_slip.jpg", 60*time.Second).Return(false, nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.ErrorIs(t, err, domain.ErrSlipProcessingInFlight)
+				assert.Nil(t, result)
+			},
+		},
+		{
+			name:           "5. Gemini Extraction Failed - ส่งหา AI แล้วพัง (ต้องปลด In-Flight Lock เสมอ)",
 			imageBytes:     fakeBytes,
 			localImageName: "new_slip.jpg",
 			setupMock: func(
@@ -883,20 +947,22 @@ func TestSyncTransaction(t *testing.T) {
 				cache *domain.TransactionCacheRepositoryMock,
 				gemini *domain.GeminiSlipRepositoryMock,
 				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
 			) {
 				cache.On("CheckFileExists", ctx, "new_slip.jpg").Return(false, nil)
-
-				// จำลองว่า AI คินค่า Error
+				repo.On("ExistsByLocalImageName", ctx, "new_slip.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
+				cache.On("AcquireFileLock", ctx, "new_slip.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "new_slip.jpg").Return(nil)
 				gemini.On("ExtractData", ctx, fakeBytes).Return(nil, domain.ErrGeminiUnavailable)
-
 			},
 			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
-				assert.Error(t, err, domain.ErrGeminiUnavailable)
+				assert.ErrorIs(t, err, domain.ErrGeminiUnavailable)
 				assert.Nil(t, result)
 			},
 		},
 		{
-			name:           "3. Success Path - ข้อมูลใหม่ทั้งหมด (ดักจับ Amount ติดลบด้วย)",
+			name:           "6. Success Path - สลิป THB ปกติ (ล้างทั้ง monthly และ yearly cache)",
 			imageBytes:     fakeBytes,
 			localImageName: "perfact_slip.jpg",
 			setupMock: func(
@@ -904,37 +970,38 @@ func TestSyncTransaction(t *testing.T) {
 				cache *domain.TransactionCacheRepositoryMock,
 				gemini *domain.GeminiSlipRepositoryMock,
 				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
 			) {
 				cache.On("CheckFileExists", ctx, "perfact_slip.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "perfact_slip.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
+				cache.On("AcquireFileLock", ctx, "perfact_slip.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "perfact_slip.jpg").Return(nil)
 
 				mockSlipData := &domain.GeminiSlipData{
 					Amount:       200,
+					Currency:     "THB",
 					SenderName:   "ja",
 					ReceiverName: "Gash mach",
 					TransTime:    aiDate,
 				}
 				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
 
-				// BR-2: ไม่มี app_name จากสลิป จึงไม่ match บัญชีใดๆ (account_id เป็น nil)
-				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
-
-				// ตรวจสอบข้อมูลที่จะลงฐานข้อมูล
 				expectedTx := &domain.Transaction{
 					Amount:          200,
 					TransactionType: "expense",
 					SenderName:      "ja",
 					ReceiverName:    "Gash mach",
+					Note:            "",
 					LocalImageName:  "perfact_slip.jpg",
 					Source:          domain.TransactionSourceSlip,
 					TransactionDate: mockTime,
 				}
 				repo.On("Insert", ctx, expectedTx).Return(nil)
 
-				// หลังเซฟเสร็จ ต้องทำ 2 อย่าง: เซ็ตไฟล์แคช และ ล้างแคชแดชบอร์ด
 				cache.On("SetFileCache", ctx, "perfact_slip.jpg").Return(nil)
-
-				periodKey := fmt.Sprintf("summary:monthly:%d-%02d", expectedTx.TransactionDate.Year(), expectedTx.TransactionDate.Month())
-				cache.On("InvalidateCache", ctx, periodKey).Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
 			},
 			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
 				assert.NoError(t, err)
@@ -944,7 +1011,175 @@ func TestSyncTransaction(t *testing.T) {
 			},
 		},
 		{
-			name:           "4. Failed Insert to DB - ฐานข้อมูลมีปัญหา",
+			name:           "7. Phase A0 - Dime! ซื้อหุ้นสหรัฐ USD ไม่มีเรตบนสลิป -> ดึง FX Provider แปลงเป็น THB + Note + จับคู่ Dime FCD",
+			imageBytes:     fakeBytes,
+			localImageName: "dime_tsm_usd.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "dime_tsm_usd.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "dime_tsm_usd.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "dime_tsm_usd.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "dime_tsm_usd.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:       8.87,
+					Currency:     "USD",
+					ExchangeRate: 0,
+					SummaryNote:  "ซื้อ TSM",
+					SenderName:   "Jaruvat Seesuwan",
+					ReceiverName: "TSM",
+					AppName:      "Dime! FCD - USD",
+					TransTime:    aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+				fxMock.On("GetRate", ctx, "USD", "THB", mockTime).Return(33.98, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          301.40,
+					TransactionType: domain.TransactionTypeExpense,
+					SenderName:      "Jaruvat Seesuwan",
+					ReceiverName:    "TSM",
+					Note:            "ซื้อ TSM ($8.87 @33.98)",
+					AccountID:       pkg.PTR(int64(2)), // Dime FCD wins over Dime
+					LocalImageName:  "dime_tsm_usd.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "dime_tsm_usd.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.InDelta(t, 301.40, result.Amount, 0.0001)
+					assert.Equal(t, "ซื้อ TSM ($8.87 @33.98)", result.Note)
+					assert.Equal(t, domain.TransactionTypeExpense, result.TransactionType)
+					if assert.NotNil(t, result.AccountID) {
+						assert.Equal(t, int64(2), *result.AccountID)
+					}
+				}
+			},
+		},
+		{
+			name:           "8. Phase A0 - Dime! ซื้อทองคำ MTS-GOLD (THB) ไม่เรียก FX Provider และจับคู่ Dime Save",
+			imageBytes:     fakeBytes,
+			localImageName: "dime_gold_thb.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "dime_gold_thb.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "dime_gold_thb.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "dime_gold_thb.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "dime_gold_thb.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:       999.69,
+					Currency:     "THB",
+					ExchangeRate: 33.98,
+					SummaryNote:  "ซื้อ MTS-GOLD",
+					SenderName:   "นายจารุวัฒน์ ส.",
+					ReceiverName: "MTS-GOLD",
+					AppName:      "Dime! Save",
+					TransTime:    aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          999.69,
+					TransactionType: domain.TransactionTypeExpense,
+					SenderName:      "นายจารุวัฒน์ ส.",
+					ReceiverName:    "MTS-GOLD",
+					Note:            "ซื้อ MTS-GOLD",
+					AccountID:       pkg.PTR(int64(1)),
+					LocalImageName:  "dime_gold_thb.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "dime_gold_thb.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.Equal(t, 999.69, result.Amount)
+					assert.Equal(t, "ซื้อ MTS-GOLD", result.Note)
+					assert.Equal(t, domain.TransactionTypeExpense, result.TransactionType)
+					if assert.NotNil(t, result.AccountID) {
+						assert.Equal(t, int64(1), *result.AccountID)
+					}
+				}
+			},
+		},
+		{
+			name:           "9. Phase A0 - สลิป USD ที่มีเรตบนสลิปอยู่แล้ว ใช้เรตบนสลิปตรงๆ ไม่เรียก FX Provider",
+			imageBytes:     fakeBytes,
+			localImageName: "dime_usd_with_rate.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "dime_usd_with_rate.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "dime_usd_with_rate.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "dime_usd_with_rate.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "dime_usd_with_rate.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:       10.00,
+					Currency:     "USD",
+					ExchangeRate: 34.50,
+					SummaryNote:  "ซื้อ V",
+					SenderName:   "Jaruvat",
+					ReceiverName: "V",
+					AppName:      "Dime! USD",
+					TransTime:    aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          345.00,
+					TransactionType: domain.TransactionTypeExpense,
+					SenderName:      "Jaruvat",
+					ReceiverName:    "V",
+					Note:            "ซื้อ V ($10.00 @34.50)",
+					AccountID:       pkg.PTR(int64(3)),
+					LocalImageName:  "dime_usd_with_rate.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "dime_usd_with_rate.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.Equal(t, 345.00, result.Amount)
+					assert.Equal(t, "ซื้อ V ($10.00 @34.50)", result.Note)
+				}
+			},
+		},
+		{
+			name:           "10. Failed Insert to DB (Duplicate Constraint) - คืน domain.ErrDuplicateRequest",
 			imageBytes:     fakeBytes,
 			localImageName: "perfect_slip.jpg",
 			setupMock: func(
@@ -952,20 +1187,23 @@ func TestSyncTransaction(t *testing.T) {
 				cache *domain.TransactionCacheRepositoryMock,
 				gemini *domain.GeminiSlipRepositoryMock,
 				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
 			) {
 				cache.On("CheckFileExists", ctx, "perfect_slip.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "perfect_slip.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
+				cache.On("AcquireFileLock", ctx, "perfect_slip.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "perfect_slip.jpg").Return(nil)
 
 				mockSlipData := &domain.GeminiSlipData{
 					Amount:       200,
+					Currency:     "THB",
 					SenderName:   "ja",
 					ReceiverName: "Gash mach",
 					TransTime:    aiDate,
 				}
 				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
 
-				account.On("GetAllActive", ctx).Return([]domain.Account{}, nil)
-
-				// ตรวจสอบข้อมูลที่จะลงฐานข้อมูล (ต้องเปลี่ยนจาก -50.00 เป็น 0.00)
 				expectedTx := &domain.Transaction{
 					Amount:          200,
 					TransactionType: "expense",
@@ -975,11 +1213,10 @@ func TestSyncTransaction(t *testing.T) {
 					Source:          domain.TransactionSourceSlip,
 					TransactionDate: mockTime,
 				}
-				repo.On("Insert", ctx, expectedTx).Return(errors.New("db error"))
-
+				repo.On("Insert", ctx, expectedTx).Return(domain.ErrDuplicateRequest)
 			},
 			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
-				assert.Error(t, err)
+				assert.ErrorIs(t, err, domain.ErrDuplicateRequest)
 				assert.Nil(t, result)
 			},
 		},
@@ -987,27 +1224,26 @@ func TestSyncTransaction(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Attange
 			mockRepo := new(domain.TransactionRepositoryMock)
 			mockCache := new(domain.TransactionCacheRepositoryMock)
 			mockGemini := new(domain.GeminiSlipRepositoryMock)
 			mockAccount := new(domain.AccountRepositoryMock)
+			mockFX := new(domain.ExchangeRateProviderMock)
 			mockLogger := logger.NewNopLogger()
 
-			tt.setupMock(mockRepo, mockCache, mockGemini, mockAccount)
+			tt.setupMock(mockRepo, mockCache, mockGemini, mockAccount, mockFX)
 
-			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, nil, nil, mockLogger)
+			txUsecase := usecase.NewTransactionUsecase(mockRepo, mockCache, mockGemini, mockAccount, nil, mockFX, ownerAliases, mockLogger)
 
-			// Act
 			result, err := txUsecase.SyncTransaction(ctx, tt.imageBytes, tt.localImageName)
 
-			// Assert
 			tt.expectedAssert(t, result, err)
 
-			// Verify
 			mockRepo.AssertExpectations(t)
 			mockCache.AssertExpectations(t)
 			mockGemini.AssertExpectations(t)
+			mockAccount.AssertExpectations(t)
+			mockFX.AssertExpectations(t)
 		})
 	}
 }

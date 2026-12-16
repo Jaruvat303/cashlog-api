@@ -142,6 +142,11 @@ func (m *TransactionRepositoryMock) GetFirstTransactionYear(ctx context.Context)
 	return args.Int(0), args.Bool(1), args.Error(2)
 }
 
+func (m *TransactionRepositoryMock) ExistsByLocalImageName(ctx context.Context, localImageName string) (bool, error) {
+	args := m.Called(ctx, localImageName)
+	return args.Bool(0), args.Error(1)
+}
+
 // TransactionCacheRepositoryMock stuct สำหรับจำลอง function ใน Redis Cache
 
 type TransactionCacheRepositoryMock struct {
@@ -169,6 +174,16 @@ func (m *TransactionCacheRepositoryMock) CheckFileExists(ctx context.Context, lo
 }
 
 func (m *TransactionCacheRepositoryMock) SetFileCache(ctx context.Context, localImageName string) error {
+	args := m.Called(ctx, localImageName)
+	return args.Error(0)
+}
+
+func (m *TransactionCacheRepositoryMock) AcquireFileLock(ctx context.Context, localImageName string, ttl time.Duration) (bool, error) {
+	args := m.Called(ctx, localImageName, ttl)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *TransactionCacheRepositoryMock) ReleaseFileLock(ctx context.Context, localImageName string) error {
 	args := m.Called(ctx, localImageName)
 	return args.Error(0)
 }

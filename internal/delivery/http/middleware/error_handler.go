@@ -67,6 +67,11 @@ func NewGlobalErrorHandler(appLogger logger.Logger) fiber.ErrorHandler {
 				errorCode = "CATEGORY_NOT_ALLOWED_FOR_TRANSFER"
 				clientMessage = "category_id is not allowed for transfer transactions."
 
+			case errors.Is(err, domain.ErrCategoryTypeMismatch):
+				statusCode = fiber.StatusBadRequest
+				errorCode = "CATEGORY_TYPE_MISMATCH"
+				clientMessage = "category_id type does not match transaction_type."
+
 			case errors.Is(err, domain.ErrTransferAccountsRequired):
 				statusCode = fiber.StatusBadRequest
 				errorCode = "TRANSFER_ACCOUNTS_REQUIRED"
@@ -126,6 +131,11 @@ func NewGlobalErrorHandler(appLogger logger.Logger) fiber.ErrorHandler {
 				statusCode = fiber.StatusUnprocessableEntity
 				errorCode = "SLIP_PARSE_FAILED"
 				clientMessage = "Failed to extract clear transaction details from the slip."
+
+			case errors.Is(err, domain.ErrSlipProcessingInFlight):
+				statusCode = fiber.StatusServiceUnavailable
+				errorCode = "SLIP_PROCESSING_IN_FLIGHT"
+				clientMessage = "This slip is currently being processed. Please retry shortly."
 			}
 		}
 

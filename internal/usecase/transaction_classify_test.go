@@ -81,6 +81,20 @@ func TestClassifyTransactionType(t *testing.T) {
 			ownerAliases: []string{"", "จารุวัฒน์"},
 			expected:     domain.TransactionTypeExpense,
 		},
+		{
+			name:         "10. Dime! ซื้อหุ้น/ทองคำ: sender=เจ้าของ, receiver=ชื่อสินทรัพย์ -> expense (ไม่ใช่ transfer)",
+			senderName:   "นายจารุวัฒน์ ส.",
+			receiverName: "MTS-GOLD",
+			ownerAliases: ownerAliases,
+			expected:     domain.TransactionTypeExpense,
+		},
+		{
+			name:         "11. Dime! ขายหุ้น/DR: sender=ชื่อสินทรัพย์, receiver=เจ้าของ -> income",
+			senderName:   "TSM",
+			receiverName: "Jaruvat Seesuwan",
+			ownerAliases: ownerAliases,
+			expected:     domain.TransactionTypeIncome,
+		},
 	}
 
 	for _, tt := range tests {
@@ -98,7 +112,9 @@ func TestMatchAccountByKeyword(t *testing.T) {
 	activeAccounts := []domain.Account{
 		{ID: 1, MatchingKeywords: domain.StringSlice{"SCB", "ไทยพาณิชย์"}},
 		{ID: 2, MatchingKeywords: domain.StringSlice{"SCB EASY"}},
-		{ID: 3, MatchingKeywords: domain.StringSlice{"", "Dime"}},
+		{ID: 3, MatchingKeywords: domain.StringSlice{"", "Dime", "Dime! Save"}},
+		{ID: 4, MatchingKeywords: domain.StringSlice{"Dime! FCD", "Dime FCD"}},
+		{ID: 5, MatchingKeywords: domain.StringSlice{"Dime! USD", "Dime USD"}},
 	}
 
 	tests := []struct {
@@ -148,6 +164,24 @@ func TestMatchAccountByKeyword(t *testing.T) {
 			appName:        "SCB",
 			activeAccounts: []domain.Account{},
 			expected:       nil,
+		},
+		{
+			name:           "8. Dime! FCD - USD ชนะ Dime ทั่วไปเพราะ keyword ยาวกว่า (Phase A0)",
+			appName:        "Dime! FCD - USD",
+			activeAccounts: activeAccounts,
+			expected:       ptr(4),
+		},
+		{
+			name:           "9. Dime! USD ชนะ Dime ทั่วไปเพราะ keyword ยาวกว่า (Phase A0)",
+			appName:        "Dime! USD",
+			activeAccounts: activeAccounts,
+			expected:       ptr(5),
+		},
+		{
+			name:           "10. Dime! Save จับคู่บัญชี Dime Save (สลิปทองคำ/DR)",
+			appName:        "Dime! Save",
+			activeAccounts: activeAccounts,
+			expected:       ptr(3),
 		},
 	}
 

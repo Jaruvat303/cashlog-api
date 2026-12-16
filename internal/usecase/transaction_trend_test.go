@@ -16,7 +16,7 @@ import (
 // newTrendUsecase สร้าง TransactionUsecase พร้อม fake repository port สำหรับเทส GetTrend โดยเฉพาะ
 // (ไม่ต้องพึ่ง cache/gemini/account/category repo เพราะ GetTrend ไม่แตะ dependency พวกนั้นเลย)
 func newTrendUsecase(repo *domain.TransactionRepositoryMock) domain.TransactionUsecase {
-	return usecase.NewTransactionUsecase(repo, nil, nil, nil, nil, nil, logger.NewNopLogger())
+	return usecase.NewTransactionUsecase(repo, nil, nil, nil, nil, nil, nil, logger.NewNopLogger())
 }
 
 func intPtr(i int) *int { return &i }

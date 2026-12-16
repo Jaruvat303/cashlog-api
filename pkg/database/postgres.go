@@ -67,10 +67,25 @@ func InitPostgresDB(ctx context.Context, cfg *config.Config, appLogger logger.Lo
 		appLogger.Fatal("❌ Database Migration Failed: %v", zap.Error(err))
 	}
 
+	if err := EnsureTransactionIndexes(db); err != nil {
+		appLogger.Fatal("❌ Database Index Migration Failed: %v", zap.Error(err))
+	}
+
 	appLogger.Info("✅ Database Migration Completed Successfully!")
 	appLogger.Info("PostgresSQL database connection established cleanly via Config Struct")
 
 	return db
+}
+
+const createTransactionLocalImageNameUniqueIndexSQL = `
+CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_local_image_name_unique
+ON transactions (local_image_name)
+WHERE local_image_name IS NOT NULL AND local_image_name <> '';
+`
+
+// EnsureTransactionIndexes creates partial unique indexes that GORM AutoMigrate cannot express declaratively.
+func EnsureTransactionIndexes(db *gorm.DB) error {
+	return db.Exec(createTransactionLocalImageNameUniqueIndexSQL).Error
 }
 
 //go:embed init_categories.sql

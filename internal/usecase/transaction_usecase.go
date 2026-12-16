@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/Jaruvat303/cashlog/internal/domain"
@@ -12,12 +13,15 @@ import (
 	"go.uber.org/zap"
 )
 
+const slipInFlightLockTTL = 60 * time.Second
+
 type transactionUsecase struct {
 	txRepo           domain.TransactionRepository
 	cacheRepo        domain.CacheRepository
 	geminiRepo       domain.GeminiSlipRepository
 	accountRepo      domain.AccountRepo
 	categoryRepo     domain.CategoryRepo
+	fxProvider       domain.ExchangeRateProvider
 	ownerNameAliases []string
 	log              logger.Logger
 }
@@ -305,7 +309,7 @@ func (t *transactionUsecase) GetDashboardSummary(ctx context.Context, scope stri
 	if scope == "yearly" {
 		// เรื่มวันที่ 1 jan - 31 Dec
 		rangeStart, rangeEnd = timeutil.YearRangeBangkok(year)
-		periodKey = fmt.Sprintf("summary:year:%d", year) // ผลลัพธ์ เช่น summary:yearly:2026
+		periodKey = fmt.Sprintf("summary:yearly:%d", year) // ผลลัพธ์ เช่น summary:yearly:2026
 	} else {
 		// เริ่มวันที่ 1 ของทุกเดือน
 		scope = "monthly"
@@ -353,7 +357,7 @@ func (t *transactionUsecase) GetDashboardSummary(ctx context.Context, scope stri
 		// ถ้าแปลงเป็น JSON string ได้ เราจะนำไปเขียนใน Redis
 		if cacheErr := t.cacheRepo.SetCache(ctx, periodKey, string(jsonData)); cacheErr != nil {
 			log.Warn("failed to write dashboard summary to redis cache",
-				zap.Error(err),
+				zap.Error(cacheErr),
 				zap.String("cache_key", periodKey),
 			)
 		} else {
@@ -502,50 +506,117 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 		// ให้หันไปใช้ Logger ตัวที่สืบทอดมาจาก Constructor แทน ป้องกันแอปพัง (Panic)
 		log = t.log
 	}
-	// ตรวจชื่อไฟล์สลิปบน Redis cache
-	isImgProsessed, err := t.cacheRepo.CheckFileExists(ctx, localImageName)
-	if err == nil && isImgProsessed {
-		// ถ้าเคยแสกนแล้ว เราจะข้ามขั้นตอนไปเลย
-		log.Debug("syc transaction early short-circuit (file already processed)",
+
+	// 1. ตรวจชื่อไฟล์สลิปบน Redis cache ก่อน (fast-path)
+	isImgProcessed, err := t.cacheRepo.CheckFileExists(ctx, localImageName)
+	if err != nil {
+		log.Warn("failed to check file existence in redis cache, falling back to database",
+			zap.Error(err),
+			zap.String("local_image_name", localImageName),
+		)
+	} else if isImgProcessed {
+		log.Debug("sync transaction early short-circuit (file already processed in redis)",
 			zap.String("local_image_name", localImageName),
 		)
 		return nil, nil
 	}
 
-	// ส่งรูปให้ gemini ประมวลผล
+	// 2. DB fallback check: ป้องกันสลิปซ้ำเมื่อ Redis miss/ล่ม และ fail-fast เมื่อ DB ล่มก่อนเรียก Gemini
+	existsInDB, err := t.txRepo.ExistsByLocalImageName(ctx, localImageName)
+	if err != nil {
+		return nil, err
+	}
+	if existsInDB {
+		log.Debug("sync transaction early short-circuit (file already exists in database)",
+			zap.String("local_image_name", localImageName),
+		)
+		if cacheErr := t.cacheRepo.SetFileCache(ctx, localImageName); cacheErr != nil {
+			log.Warn("failed to backfill file cache in redis",
+				zap.Error(cacheErr),
+				zap.String("local_image_name", localImageName),
+			)
+		}
+		return nil, nil
+	}
+
+	// 3. โหลด active accounts ก่อนเรียก Gemini เพื่อ fail-fast เมื่อ DB มีปัญหาและไม่เสียโควตา AI
+	activeAccounts, err := t.accountRepo.GetAllActive(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// 4. ขอ Redis In-Flight Lock (SETNX) ป้องกัน concurrent retry จาก client ชนกันระหว่างรอ Gemini
+	locked, lockErr := t.cacheRepo.AcquireFileLock(ctx, localImageName, slipInFlightLockTTL)
+	if lockErr != nil {
+		log.Warn("failed to acquire in-flight lock in redis, continuing with db unique index safety net",
+			zap.Error(lockErr),
+			zap.String("local_image_name", localImageName),
+		)
+	} else if !locked {
+		log.Warn("sync transaction rejected because slip is already being processed in-flight",
+			zap.String("local_image_name", localImageName),
+		)
+		return nil, domain.ErrSlipProcessingInFlight
+	} else {
+		defer func() {
+			releaseCtx := ctx
+			if ctx.Err() != nil {
+				releaseCtx = context.WithoutCancel(ctx)
+			}
+			if releaseErr := t.cacheRepo.ReleaseFileLock(releaseCtx, localImageName); releaseErr != nil {
+				log.Warn("failed to release in-flight lock in redis",
+					zap.Error(releaseErr),
+					zap.String("local_image_name", localImageName),
+				)
+			}
+		}()
+	}
+
+	// 5. ส่งรูปให้ Gemini ประมวลผล
 	slipResult, err := t.geminiRepo.ExtractData(ctx, imageBytes)
 	if err != nil {
 		return nil, err
 	}
 
-	// จัดการข้อมูลเบื่องต้น
+	// จัดการข้อมูลเบื้องต้น
 	amount := slipResult.Amount
 	if amount < 0 {
-		log.Warn("gemini result constains negative amount, fallback to 0.00",
+		log.Warn("gemini result contains negative amount, fallback to 0.00",
 			zap.String("local_image_name", localImageName),
 			zap.Float64("gemini_amount", amount),
 		)
-		amount = 0.00 // ถ้าอ่านต่าไม่ได้ หรือค่าติดลบกำหนดให้เป็นค่า 0 value
+		amount = 0.00 // ถ้าอ่านค่าไม่ได้ หรือค่าติดลบกำหนดให้เป็นค่า 0 value
 	}
 
 	// จัดการเวลา
 	parsedTime, err := timeutil.ParseAISlipTime(slipResult.TransTime)
 	if err != nil {
-		log.Warn("gemini result constains negative amount, fallback to 0.00",
-			zap.Time("gemini result constans wrong date format ", parsedTime),
+		log.Warn("gemini result contains invalid trans_time, fallback to current time",
+			zap.String("raw_trans_time", slipResult.TransTime),
 			zap.Error(err),
 		)
 		parsedTime = timeutil.NowInBangkok()
+	}
+
+	// 6. Phase A0 Multi-Currency: แปลงสกุลเงินต่างประเทศ (เช่น USD จาก Dime!) เป็น THB + เติม Note
+	currency := normalizeCurrency(slipResult.Currency)
+	note := strings.TrimSpace(slipResult.SummaryNote)
+	if currency != baseCurrency && amount > 0 {
+		rate := slipResult.ExchangeRate
+		if rate <= 0 && t.fxProvider != nil {
+			fetchedRate, fxErr := t.fxProvider.GetRate(ctx, currency, baseCurrency, parsedTime)
+			if fxErr != nil {
+				return nil, fmt.Errorf("failed to resolve exchange rate %s->%s: %w", currency, baseCurrency, fxErr)
+			}
+			rate = fetchedRate
+		}
+		amount, note = convertToTHBAndBuildNote(amount, currency, rate, slipResult.SummaryNote)
 	}
 
 	// BR-1: จำแนกประเภทธุรกรรมจากชื่อผู้ส่ง/ผู้รับเทียบกับ OWNER_NAME_ALIASES
 	txType := classifyTransactionType(slipResult.SenderName, slipResult.ReceiverName, t.ownerNameAliases)
 
 	// BR-2: จับคู่บัญชีจาก app_name เทียบกับ MatchingKeywords ของบัญชีที่ active อยู่
-	activeAccounts, err := t.accountRepo.GetAllActive(ctx)
-	if err != nil {
-		return nil, err
-	}
 	matchedAccountID := matchAccountByKeyword(slipResult.AppName, activeAccounts)
 
 	var accountID, fromAccountID *int64
@@ -563,6 +634,7 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 		TransactionType: txType,
 		SenderName:      slipResult.SenderName,
 		ReceiverName:    slipResult.ReceiverName,
+		Note:            note,
 		AccountID:       accountID,
 		FromAccountID:   fromAccountID,
 		LocalImageName:  localImageName,
@@ -575,29 +647,16 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 		return nil, fmt.Errorf("failed to save trasaction to database: %w", err)
 	}
 
-	// เพิ่มข่อมูลในระบบ Cache หลังบันทึกข้อมูลเสร็จ
+	// เพิ่มข้อมูลในระบบ Cache หลังบันทึกข้อมูลเสร็จ
 	if cacheErr := t.cacheRepo.SetFileCache(ctx, localImageName); cacheErr != nil {
-
 		log.Warn("failed to set success file cache in redis",
-			zap.Error(err),
+			zap.Error(cacheErr),
 			zap.String("local_image_name", localImageName),
 		)
 	}
 
-	// ล้างแคชแดชบอร์ดสรุปผลประจำเดือน เพื่อตำนวนยอดใหม่
-	periodKey := fmt.Sprintf("summary:monthly:%d-%02d", newTx.TransactionDate.Year(), newTx.TransactionDate.Month())
-	if invalidateErr := t.cacheRepo.InvalidateCache(ctx, periodKey); invalidateErr != nil {
-		// ใส่ log นี้ใน UseCase หรือ Test เพื่อดูค่าที่แท้จริง
-		fmt.Printf("DEBUG: Transaction Year: %d, Month: %d\n", newTx.TransactionDate.Year(), newTx.TransactionDate.Month())
-		log.Warn("failed to invalidate dashboard summary cache",
-			zap.Error(invalidateErr),
-			zap.String("cache_key", periodKey),
-		)
-	} else {
-		log.Debug("dashboard summary cache invalidate successfully due to new transaction",
-			zap.String("cache_key", periodKey),
-		)
-	}
+	// ล้างแคชแดชบอร์ดสรุปผลทั้งรายเดือนและรายปี เพื่อคำนวณยอดใหม่
+	t.invalidateSummaryCache(ctx, log, newTx.TransactionDate)
 
 	return newTx, nil
 }
@@ -607,6 +666,7 @@ func NewTransactionUsecase(txRepo domain.TransactionRepository,
 	geminiRepo domain.GeminiSlipRepository,
 	accountRepo domain.AccountRepo,
 	categoryRepo domain.CategoryRepo,
+	fxProvider domain.ExchangeRateProvider,
 	ownerNameAliases []string,
 	log logger.Logger) domain.TransactionUsecase {
 	return &transactionUsecase{
@@ -615,6 +675,7 @@ func NewTransactionUsecase(txRepo domain.TransactionRepository,
 		geminiRepo:       geminiRepo,
 		accountRepo:      accountRepo,
 		categoryRepo:     categoryRepo,
+		fxProvider:       fxProvider,
 		ownerNameAliases: ownerNameAliases,
 		log:              log,
 	}

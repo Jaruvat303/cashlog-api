@@ -23,4 +23,5 @@ var (
 
 	ErrTransferAccountsRequired     = errors.New("transfer_accounts_required")      // แปลง transaction_type เป็น transfer ต้องส่ง from_account_id และ to_account_id มาพร้อมกัน (Ticket 04)
 	ErrAccountRequiredForConversion = errors.New("account_required_for_conversion") // แปลง transaction_type เป็น income/expense ต้องมี account_id ที่ใช้ได้ (ใหม่ หรือของเดิมที่ compatible) (Ticket 04)
+	ErrSlipProcessingInFlight       = errors.New("slip_processing_in_flight")       // สลิปชื่อไฟล์เดียวกันกำลังถูกประมวลผลโดย request อื่นอยู่ (Bug #2 in-flight lock)
 )

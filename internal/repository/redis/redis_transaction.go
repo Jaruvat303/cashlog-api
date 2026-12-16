@@ -12,7 +12,10 @@ type redisDashboardRepository struct {
 	rdb *redis.Client
 }
 
-const FileCashePrefix = "processed_file: %s"
+const (
+	FileCashePrefix = "processed_file: %s"
+	FileLockPrefix  = "processing_file:%s"
+)
 
 func NewRedisDashboardRepository(rdb *redis.Client) *redisDashboardRepository {
 	return &redisDashboardRepository{rdb: rdb}
@@ -53,4 +56,16 @@ func (r *redisDashboardRepository) SetFileCache(ctx context.Context, localImageN
 	ttl := 30 * 24 * time.Hour
 
 	return r.rdb.Set(ctx, key, "true", ttl).Err()
+}
+
+// AcquireFileLock acquires a short-lived Redis SETNX lock for an in-flight slip upload.
+func (r *redisDashboardRepository) AcquireFileLock(ctx context.Context, localImageName string, ttl time.Duration) (bool, error) {
+	key := fmt.Sprintf(FileLockPrefix, localImageName)
+	return r.rdb.SetNX(ctx, key, "1", ttl).Result()
+}
+
+// ReleaseFileLock releases the in-flight Redis lock for a slip upload.
+func (r *redisDashboardRepository) ReleaseFileLock(ctx context.Context, localImageName string) error {
+	key := fmt.Sprintf(FileLockPrefix, localImageName)
+	return r.rdb.Del(ctx, key).Err()
 }

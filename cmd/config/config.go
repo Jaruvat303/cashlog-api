@@ -32,6 +32,9 @@ type Config struct {
 	// gemini API
 	GeminiAPIKey string
 	ModelName    string
+
+	// FX Rate fallback (Phase A0)
+	FXFallbackUSDTHB float64
 }
 
 // LoadConfig ทำหน้าที่โหลดไฟล์ .env และแปลงค่ามาใส่ใน struct Config
@@ -54,6 +57,7 @@ func LoadConfig() *Config {
 		GCProjectID:       getEnv("GOOGLE_CLOUD_PROJECT", ""),
 		GeminiAPIKey:      getEnv("GEMINI_API_KEY", ""),
 		ModelName:         getEnv("MODEL_NAME", ""),
+		FXFallbackUSDTHB:  getEnvAsFloat("FX_FALLBACK_USD_THB", 34.0),
 	}
 }
 
@@ -68,6 +72,15 @@ func getEnv(key, defaultVal string) string {
 func getEnvAsInt(key string, defaultVal int) int {
 	valueStr := getEnv(key, "")
 	if value, err := strconv.Atoi(valueStr); err == nil {
+		return value
+	}
+
+	return defaultVal
+}
+
+func getEnvAsFloat(key string, defaultVal float64) float64 {
+	valueStr := getEnv(key, "")
+	if value, err := strconv.ParseFloat(valueStr, 64); err == nil {
 		return value
 	}
 

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/Jaruvat303/cashlog/internal/domain"
+	"github.com/Jaruvat303/cashlog/pkg/database"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -29,6 +30,9 @@ func NewTestDB(t *testing.T) *gorm.DB {
 	sqlDB.SetMaxOpenConns(1)
 
 	err = db.AutoMigrate(&domain.Account{}, &domain.Category{}, &domain.Transaction{})
+	require.NoError(t, err)
+
+	err = database.EnsureTransactionIndexes(db)
 	require.NoError(t, err)
 
 	return db

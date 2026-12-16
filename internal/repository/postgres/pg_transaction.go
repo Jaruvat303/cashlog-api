@@ -206,6 +206,25 @@ func (g *gormTransactionRepository) GetFirstTransactionYear(ctx context.Context)
 	return *year, true, nil
 }
 
+// ExistsByLocalImageName implements [domain.TransactionRepository].
+func (g *gormTransactionRepository) ExistsByLocalImageName(ctx context.Context, localImageName string) (bool, error) {
+	if localImageName == "" {
+		return false, nil
+	}
+
+	var count int64
+	err := g.db.WithContext(ctx).
+		Model(&domain.Transaction{}).
+		Where("local_image_name = ?", localImageName).
+		Limit(1).
+		Count(&count).Error
+
+	if err != nil {
+		return false, HandlerDBError(ctx, err, g.log)
+	}
+	return count > 0, nil
+}
+
 // FetchByTimeRange implements [domain.TransactionRepository].
 func (g *gormTransactionRepository) FetchByTimeRange(ctx context.Context, param domain.QueryTransactionParam) ([]domain.Transaction, error) {
 	var txs []domain.Transaction

@@ -51,7 +51,7 @@ func HandlerDBError(ctx context.Context, err error, appLogger logger.Logger) err
 			zap.String("func", fnName),
 			zap.Error(err),
 		)
-		return domain.ErrInternalDB // หรือ domain.ErrTimeout
+		return domain.ErrTimeout
 	}
 
 	//  ตรวจสอบ GORM Error ทั่วไป

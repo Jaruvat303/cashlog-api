@@ -8,6 +8,7 @@ import (
 	"github.com/Jaruvat303/cashlog/internal/domain"
 	"github.com/Jaruvat303/cashlog/internal/repository/postgres"
 	"github.com/Jaruvat303/cashlog/pkg/logger"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -63,4 +64,73 @@ func TestGormTransactionRepository_Update_ClearsCategoryID(t *testing.T) {
 
 	assert.Nil(t, reloaded.CategoryID, "category_id ต้องถูกเคลียร์เป็น nil จริงใน DB หลัง Update")
 	assert.Zero(t, reloaded.Category.ID, "ไม่ควรมี Category ติดมาด้วยหลัง category_id ถูกเคลียร์แล้ว")
+}
+
+func TestGormTransactionRepository_ExistsAndUniqueLocalImageName(t *testing.T) {
+	db := postgres.NewTestDB(t)
+	ctx := context.Background()
+	log := logger.NewNopLogger()
+	repo := postgres.NewGormTransactionRepository(db, log)
+
+	// 1. Non-existent file -> false
+	exists, err := repo.ExistsByLocalImageName(ctx, "slip_001.jpg")
+	require.NoError(t, err)
+	assert.False(t, exists)
+
+	// 2. Empty string always returns false without querying
+	exists, err = repo.ExistsByLocalImageName(ctx, "")
+	require.NoError(t, err)
+	assert.False(t, exists)
+
+	// 3. Insert first slip -> ExistsByLocalImageName returns true
+	tx1 := &domain.Transaction{
+		Amount:          301.40,
+		TransactionType: domain.TransactionTypeExpense,
+		LocalImageName:  "slip_001.jpg",
+		Source:          domain.TransactionSourceSlip,
+		TransactionDate: time.Now(),
+	}
+	require.NoError(t, repo.Insert(ctx, tx1))
+
+	exists, err = repo.ExistsByLocalImageName(ctx, "slip_001.jpg")
+	require.NoError(t, err)
+	assert.True(t, exists)
+
+	// 4. Duplicate non-empty local_image_name must be rejected by Partial Unique Index
+	txDup := &domain.Transaction{
+		Amount:          301.40,
+		TransactionType: domain.TransactionTypeExpense,
+		LocalImageName:  "slip_001.jpg",
+		Source:          domain.TransactionSourceSlip,
+		TransactionDate: time.Now(),
+	}
+	assert.Error(t, repo.Insert(ctx, txDup), "partial unique index must reject duplicate local_image_name")
+
+	// 5. Multiple manual transactions with empty local_image_name must still succeed
+	for i := 0; i < 2; i++ {
+		manualTx := &domain.Transaction{
+			Amount:          50,
+			TransactionType: domain.TransactionTypeExpense,
+			LocalImageName:  "",
+			Source:          domain.TransactionSourceManual,
+			TransactionDate: time.Now(),
+		}
+		require.NoError(t, repo.Insert(ctx, manualTx), "partial unique index must allow multiple empty local_image_name rows")
+	}
+}
+
+func TestHandlerDBError_Mappings(t *testing.T) {
+	ctx := context.Background()
+	log := logger.NewNopLogger()
+
+	t.Run("context.DeadlineExceeded maps to domain.ErrTimeout", func(t *testing.T) {
+		err := postgres.HandlerDBError(ctx, context.DeadlineExceeded, log)
+		assert.ErrorIs(t, err, domain.ErrTimeout)
+	})
+
+	t.Run("postgres unique violation 23505 maps to domain.ErrDuplicateRequest", func(t *testing.T) {
+		pgErr := &pgconn.PgError{Code: "23505", ConstraintName: "idx_transactions_local_image_name_unique"}
+		err := postgres.HandlerDBError(ctx, pgErr, log)
+		assert.ErrorIs(t, err, domain.ErrDuplicateRequest)
+	})
 }

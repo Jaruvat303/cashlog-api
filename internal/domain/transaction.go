@@ -57,6 +57,9 @@ type TransactionRepository interface {
 	// GetFirstTransactionYear คืนปี (ตามเวลา Asia/Bangkok) ของธุรกรรมที่เก่าที่สุดในระบบ
 	// hasData=false เมื่อตาราง transactions ยังไม่มีข้อมูลเลย
 	GetFirstTransactionYear(ctx context.Context) (year int, hasData bool, err error)
+
+	// ExistsByLocalImageName checks whether a slip transaction with the given local_image_name already exists in DB.
+	ExistsByLocalImageName(ctx context.Context, localImageName string) (bool, error)
 }
 
 // CacheRepository
@@ -69,6 +72,8 @@ type CacheRepository interface {
 	// File/Storage Cache
 	CheckFileExists(ctx context.Context, localImageName string) (bool, error)
 	SetFileCache(ctx context.Context, localImageName string) error
+	AcquireFileLock(ctx context.Context, localImageName string, ttl time.Duration) (bool, error)
+	ReleaseFileLock(ctx context.Context, localImageName string) error
 }
 
 type TransactionUsecase interface {
