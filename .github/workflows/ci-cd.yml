@@ -106,7 +106,7 @@ jobs:
             LOG_LEVEL=info
             DB_MAX_IDEL_CONNS=2
             DB_MAX_OPEN_CONNS=5
-            DB_CONN_MAX_LIFETIME=30
+            DB_CONN_MAX_LIFETIME=30m
             GOOGLE_CLOUD_PROJECT=cashlog-api
             MODEL_NAME=gemini-3.5-flash-lite
 

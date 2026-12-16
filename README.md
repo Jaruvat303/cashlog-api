@@ -1,10 +1,10 @@
 # 💰 CashLog API
 
 <p align="center">
-  <img alt="Go Version" src="https://img.shields.io/badge/Go-1.22-00ADD8?style=flat-square&logo=go">
+  <img alt="Go Version" src="https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go">
   <img alt="Framework" src="https://img.shields.io/badge/Framework-Fiber-00ACD7?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square">
-  <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Jaruvat303/cashlog-api/ci.yml?branch=main&style=flat-square&label=CI%2FCD">
+  <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Jaruvat303/cashlog-api/ci-cd.yml?branch=main&style=flat-square&label=CI%2FCD">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker">
 </p>
 
@@ -67,12 +67,12 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant R as Redis
 
-    U->>H: POST /api/v1/upload-slip (image)
-    H->>G: ส่งภาพสลิปให้ Gemini อ่านข้อมูล
-    G-->>H: คืนข้อมูล (จำนวนเงิน, วันที่, หมวดหมู่)
-    H->>UC: สร้าง Transaction จากข้อมูลที่อ่านได้
-    UC->>DB: บันทึกธุรกรรม
-    UC->>R: Invalidate cache สรุปแดชบอร์ด
+    U->>H: POST /api/v1/transactions/upload-slip (image + local_image_name)
+    H->>UC: SyncTransaction (เช็ค Redis/DB ซ้ำ + In-Flight Lock)
+    UC->>G: ส่งภาพสลิปให้ Gemini อ่านข้อมูล (THB/USD + Dime!)
+    G-->>UC: คืนข้อมูล (ยอด, สกุล, เรต, ผู้โอน/รับ, บัญชี, เวลา)
+    UC->>DB: บันทึกธุรกรรม (แปลงเป็น THB + Note หากเป็น USD)
+    UC->>R: บันทึก file cache + ล้างแคชแดชบอร์ดรายเดือน/รายปี
     UC-->>U: ตอบกลับ Transaction ที่บันทึกสำเร็จ
 ```
 
@@ -80,14 +80,15 @@ sequenceDiagram
 
 ## 🚀 ฟีเจอร์หลัก
 
-- 📷 อัปโหลดภาพสลิปแล้วให้ระบบอ่านข้อมูลอัตโนมัติด้วย Gemini AI
-- 💵 บันทึกธุรกรรมรายรับ/รายจ่ายลง PostgreSQL
-- 📅 ดึงประวัติรายการธุรกรรมตามเดือน/ปี
-- 📊 สรุปยอดรายรับและรายจ่ายรายเดือนหรือรายปี
-- 🏷️ จัดการหมวดหมู่ (categories) ของรายรับและรายจ่าย
-- ✏️ แก้ไขและลบธุรกรรม
+- 📷 อัปโหลดภาพสลิปแล้วให้ระบบอ่านข้อมูลอัตโนมัติด้วย Gemini AI พร้อมจำแนกประเภทธุรกรรม (`income`/`expense`/`transfer`) ด้วย `OWNER_NAME_ALIASES` (BR-1) และจับคู่บัญชีอัตโนมัติ (BR-2)
+- 💱 รองรับสลิป Dime! หลายสกุลเงิน (หุ้นสหรัฐ USD, ทองคำ THB, หุ้นไทย DR) พร้อมแปลง `USD → THB` อัตโนมัติผ่าน Frankfurter API (Redis cache รายวัน + fallback rate) และบันทึกยอดเดิมลง `Note`
+- 🛡️ ป้องกันการบันทึกสลิปซ้ำ 3 ชั้น (Redis file cache + DB fallback & Partial Unique Index + Redis `SETNX` in-flight lock)
+- 💵 บันทึกธุรกรรมรายรับ/รายจ่าย/โอนย้าย (`transfer`) แบบ manual และแปลงประเภทธุรกรรมผ่าน `PATCH` (ADR-0001)
+- 📅 ดึงประวัติรายการธุรกรรมตามเดือน/ปี, สรุปยอดรายเดือน/รายปี และแนวโน้มกราฟแท่ง (`/transactions/trend`)
+- 🏦 จัดการบัญชี (`accounts`) และหมวดหมู่ (`categories` พร้อม `icon_key` และ `color_hex`)
+- 🔐 ระบบยืนยันตัวตนด้วย `X-API-Key` เฉพาะ `/api/v1` พร้อม Rate Limiting (`60 req/60s` ทั่วไป, `10 req/60s` สำหรับ `/upload-slip`)
 - ⚡ ระบบแคชสรุปแดชบอร์ดด้วย Redis เพื่อลดโหลดฐานข้อมูล
-- ❤️ Health check และ metrics endpoint สำหรับตรวจสอบสถานะระบบ
+- ❤️ Health check, metrics และ Swagger UI endpoint สำหรับตรวจสอบสถานะระบบ
 
 ---
 
@@ -119,18 +120,19 @@ cmd/
 
 internal/
 ├── delivery/http/
-│   ├── router/      route และ global error handler
-│   ├── middleware/   CORS, logger, recover, timezone
+│   ├── router/      route และ rate limit / auth grouping
+│   ├── middleware/  Auth (X-API-Key), Rate Limit, Error Handler, CORS, Logger, Recover, Timezone
 │   └── v1/
-│       ├── handler/  HTTP handlers (transaction, category, health)
-│       └── dto/      DTO สำหรับ request payload validation
-├── domain/          entity และ interface ของ domain layer
-├── usecase/         business logic (transaction, category)
+│       ├── handler/ HTTP handlers (transaction, category, account, health)
+│       └── dto/     DTO สำหรับ request payload validation และ response mapping
+├── domain/          entity, business errors และ repository/provider interfaces
+├── usecase/         business logic (transaction, classification, currency, trend, category, account)
 ├── repository/
-│   ├── postgres/    repository implementation ด้วย GORM
-│   └── redis/       repository implementation สำหรับ Redis cache
+│   ├── postgres/    repository implementation ด้วย GORM + DB error mapping
+│   └── redis/       repository implementation สำหรับ Redis cache และ in-flight lock
 └── infrastructure/
-    └── gemini/      Gemini AI client และสลิป scanner
+    ├── fx/          FX rate provider (Frankfurter API + Redis cache + fallback)
+    └── gemini/      Gemini AI client และ slip scanner
 
 pkg/
 ├── database/        init database, migrate, seed data
@@ -153,17 +155,17 @@ Dockerfile            multi-stage build สำหรับ production image
 ```env
 APP_ENV=development
 PORT=8080
+API_KEY=your-secret-api-key
+OWNER_NAME_ALIASES=["your-en-name","ชื่อไทยของคุณ"]
 DB_URL=postgres://user:password@host:5432/dbname?sslmode=disable
 DB_MAX_IDEL_CONNS=10
 DB_MAX_OPEN_CONNS=100
 DB_CONN_MAX_LIFETIME=30m
-REDIS_HOST=localhost:6379
-REDIS_USERNAME=default
-REDIS_PASSWORD=
-REDIS_DB=0
+REDIS_URL=redis://default:password@localhost:6379/0
 GOOGLE_CLOUD_PROJECT=your-gcp-project-id
 GEMINI_API_KEY=your-gemini-api-key
-MODEL_NAME=gemini-2.5-flash
+MODEL_NAME=gemini-3.5-flash-lite
+FX_FALLBACK_USD_THB=34.0
 ```
 
 ถ้าต้องการใช้งาน Gemini API ผ่าน Google Cloud ให้เตรียมไฟล์ `google-credentials.json` วางไว้ที่ root โปรเจกต์ด้วย
@@ -193,19 +195,29 @@ go test ./... -v -cover
 
 ## 📡 API Endpoints
 
+> ทุก endpoint ภายใต้ `/api/v1/*` ต้องส่ง header `X-API-Key` (ยกเว้น `/health`, `/metrics`, `/swagger/*`)
+
 | Method | Endpoint | คำอธิบาย |
 |---|---|---|
-| GET | `/health` | ตรวจสอบสถานะระบบ |
+| GET | `/health` | ตรวจสอบสถานะระบบ (Postgres + Redis) |
 | GET | `/metrics` | ดู metrics ของ Fiber app |
+| GET | `/swagger/*` | เปิดเอกสาร Swagger UI |
 | GET | `/api/v1/transactions` | ดึงประวัติรายการธุรกรรมตามเดือน/ปี |
-| GET | `/api/v1/summary` | ดูสรุปยอดรายรับ/รายจ่ายรายเดือนหรือรายปี |
-| POST | `/api/v1/upload-slip` | อัปโหลดภาพสลิปเพื่อบันทึกรายการ |
-| PATCH | `/api/v1/transactions/:id` | แก้ไขรายการธุรกรรม |
+| GET | `/api/v1/transactions/summary` | ดูสรุปยอดรายรับ/รายจ่ายรายเดือนหรือรายปี |
+| GET | `/api/v1/transactions/trend` | ดูแนวโน้มรายรับ/รายจ่ายรายเดือนหรือรายปีสำหรับกราฟแท่ง |
+| POST | `/api/v1/transactions` | สร้างธุรกรรม `income`/`expense` แบบ manual |
+| POST | `/api/v1/transactions/transfer` | สร้างธุรกรรม `transfer` ระหว่าง 2 บัญชี |
+| POST | `/api/v1/transactions/upload-slip` | อัปโหลดภาพสลิปเพื่ออ่าน OCR และบันทึกอัตโนมัติ (`10 req/60s`) |
+| PATCH | `/api/v1/transactions/:id` | แก้ไขรายการธุรกรรม (รองรับแปลง `transaction_type` ตาม ADR-0001) |
 | DELETE | `/api/v1/transactions/:id` | ลบรายการธุรกรรม |
 | POST | `/api/v1/categories` | สร้างหมวดหมู่ใหม่ |
 | GET | `/api/v1/categories?type=expense` | ดึงหมวดหมู่ตามประเภท `expense` หรือ `income` |
-| PATCH | `/api/v1/categories/:id` | แก้ไขหมวดหมู่ |
+| PATCH | `/api/v1/categories/:id` | แก้ไขหมวดหมู่ (`name`, `icon_key`, `color_hex`) |
 | DELETE | `/api/v1/categories/:id` | ลบหมวดหมู่ |
+| POST | `/api/v1/accounts` | สร้างบัญชีใหม่ |
+| GET | `/api/v1/accounts` | ดึงรายการบัญชีที่ใช้งานอยู่ (`is_active=true`) |
+| PATCH | `/api/v1/accounts/:id` | แก้ไขข้อมูลบัญชีและ `matching_keywords` |
+| DELETE | `/api/v1/accounts/:id` | ปิดใช้งาน/ลบบัญชี |
 
 📄 API spec แบบเต็มดูได้ที่ [Swagger UI](https://cashlog-api-dev-501276653507.asia-southeast1.run.app/swagger/index.html)
 
