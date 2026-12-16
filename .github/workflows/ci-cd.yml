@@ -37,9 +37,9 @@ jobs:
         run: go mod download
 
       - name: 'Run Linter (golangci-lint)'
-        uses: 'golangci/golangci-lint-action@v6' # golangci-lint-action@v6
+        uses: 'golangci/golangci-lint-action@v8'
         with:
-          version: latest
+          version: v2
           args: --timeout=5m
 
       - name: 'Run Unit Tests'
