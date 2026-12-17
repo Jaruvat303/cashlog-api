@@ -91,31 +91,39 @@ func EnsureTransactionIndexes(db *gorm.DB) error {
 //go:embed init_categories.sql
 var initCategoriesSQL string
 
-// SeedCategories ทำหน้าที่อ่านไฟล์ SQL และ Execute เข้า Database
+// SeedCategories ทำหน้าที่อ่านไฟล์ SQL และ Execute เข้า Database แบบ atomic transaction
 func SeedCategories(ctx context.Context, db *gorm.DB, appLogger logger.Logger) error {
-
-	// รันคำสั่ง SQL ผ่าน GORM
-	if err := db.Exec(initCategoriesSQL).Error; err != nil {
+	if err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return tx.Exec(initCategoriesSQL).Error
+	}); err != nil {
 		return err
 	}
 
 	appLogger.Info("Successfully seeded categories data!")
 	return nil
-
 }
 
 //go:embed init_accounts.sql
 var initAccountsSQL string
 
-// SeedAccounts ทำหน้าที่อ่านไฟล์ SQL และ Execute เข้า Database
+// SeedAccounts เติมข้อมูลบัญชีเริ่มต้นเฉพาะเมื่อตาราง accounts ยังว่างอยู่ (COUNT(*) == 0)
+// เพื่อไม่ให้เขียนทับ matching_keywords หรือสร้างบัญชีเริ่มต้นซ้ำกลับมาเมื่อ user แก้ไข/ลบเองในแอป
 func SeedAccounts(ctx context.Context, db *gorm.DB, appLogger logger.Logger) error {
+	var count int64
+	if err := db.WithContext(ctx).Model(&domain.Account{}).Count(&count).Error; err != nil {
+		return err
+	}
+	if count > 0 {
+		appLogger.Info("Skipping accounts seed: accounts table already populated",
+			zap.Int64("existing_accounts", count),
+		)
+		return nil
+	}
 
-	// รันคำสั่ง SQL ผ่าน GORM
-	if err := db.Exec(initAccountsSQL).Error; err != nil {
+	if err := db.WithContext(ctx).Exec(initAccountsSQL).Error; err != nil {
 		return err
 	}
 
 	appLogger.Info("Successfully seeded accounts data!")
 	return nil
-
 }

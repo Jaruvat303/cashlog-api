@@ -1,5 +1,27 @@
 -- คำสั่งสำหรับเติมข้อมูลประเภทรายรับ-รายจ่ายเริ่มต้น (Master Data) ทั้งหมด 43 รายการ
+-- 1. Idempotent rename จาก 7 ชื่อหมวดหมู่เดิม (ก่อน PR #19) เพื่อป้องกัน ON CONFLICT (name) สร้างแถวซ้ำบน Production
+UPDATE categories SET name = 'เงินบริจาคและทำบุญ', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'เงินบริการและทำบุญ' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'เงินบริจาคและทำบุญ');
 
+UPDATE categories SET name = 'วัตถุดิบเข้าบ้าน', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'ค่าของชำและวัตถุดิบเข้าบ้าน' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'วัตถุดิบเข้าบ้าน');
+
+UPDATE categories SET name = 'เดินทางและขนส่งสาธารณะ', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'ค่าเดินทางและขนส่งสาธารณะ' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'เดินทางและขนส่งสาธารณะ');
+
+UPDATE categories SET name = 'น้ำมันและดูแลรักษารถ', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'ค่าน้ำมันและดูแลรักษารถ' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'น้ำมันและดูแลรักษารถ');
+
+UPDATE categories SET name = 'ที่อยู่อาศัย (ค่าเช่า/ผ่อนบ้าน)', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'ค่าที่อยู่อาศัย (ค่าเช่า/ผ่อนบ้าน)' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'ที่อยู่อาศัย (ค่าเช่า/ผ่อนบ้าน)');
+
+UPDATE categories SET name = 'อินเทอร์เน็ตและโทรศัพท์', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'ค่าอินเทอร์เน็ตและโทรศัพท์' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'อินเทอร์เน็ตและโทรศัพท์');
+
+UPDATE categories SET name = 'ปาร์ตี้และสังสรรค์', updated_at = CURRENT_TIMESTAMP
+WHERE name = 'สังสรรค์และปาร์ตี้' AND NOT EXISTS (SELECT 1 FROM categories WHERE name = 'ปาร์ตี้และสังสรรค์');
+
+-- 2. เติมหมวดหมู่มาตรฐาน 43 รายการ และเติม icon_key/color_hex เฉพาะแถวที่ยังว่างอยู่ (ไม่ทับค่าที่ user ปรับแต่งเอง)
 INSERT INTO categories (name, type, icon_key, color_hex, created_at, updated_at) VALUES
 -- ==========================================
 -- หน้าจอรายจ่าย (Expense) - 29 รายการ
@@ -54,6 +76,9 @@ INSERT INTO categories (name, type, icon_key, color_hex, created_at, updated_at)
 
 ON CONFLICT (name)
 DO UPDATE SET
-    icon_key = EXCLUDED.icon_key,
-    color_hex = EXCLUDED.color_hex,
-    updated_at = CURRENT_TIMESTAMP; -- อัปเดตเวลาแก้ไขล่าสุดเมื่อข้อมูลซ้ำ
+    icon_key = COALESCE(NULLIF(categories.icon_key, ''), EXCLUDED.icon_key),
+    color_hex = COALESCE(NULLIF(categories.color_hex, ''), EXCLUDED.color_hex),
+    updated_at = CURRENT_TIMESTAMP
+WHERE
+    NULLIF(categories.icon_key, '') IS NULL
+    OR NULLIF(categories.color_hex, '') IS NULL;
