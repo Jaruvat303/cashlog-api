@@ -324,6 +324,10 @@ definitions:
         maxLength: 100
         minLength: 1
         type: string
+      opening_balance:
+        example: 1000
+        minimum: 0
+        type: number
     required:
     - matching_keywords
     type: object

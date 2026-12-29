@@ -144,6 +144,34 @@ func TestUpdateAccount(t *testing.T) {
 			expectedBody:   `"success":true`,
 		},
 		{
+			name:      "Success - อัปเดต OpeningBalance เป็น 0 และค่าบวกได้",
+			accountID: "1",
+			requestBody: dto.UpdateAccountInput{
+				OpeningBalance: pkg.PTR(0.0),
+			},
+			setupMock: func(uc *domain.AccountUsecaseMock) {
+				expectedParam := domain.UpdateAccountParam{OpeningBalance: pkg.PTR(0.0)}
+				uc.On("UpdateAccount", mock.Anything, uint(1), expectedParam).Return(&domain.Account{
+					ID:             1,
+					Name:           "testUpdateName",
+					AccountType:    "bank",
+					OpeningBalance: 0.0,
+				}, nil)
+			},
+			expectedStatus: fiber.StatusOK,
+			expectedBody:   `"opening_balance":0`,
+		},
+		{
+			name:      "Bad Request - OpeningBalance ติดลบไม่ผ่าน Validation",
+			accountID: "1",
+			requestBody: dto.UpdateAccountInput{
+				OpeningBalance: pkg.PTR(-10.0),
+			},
+			setupMock:      func(uc *domain.AccountUsecaseMock) {},
+			expectedStatus: fiber.StatusBadRequest,
+			expectedBody:   "Validation failed for the request data.",
+		},
+		{
 			name:      "Bad Request - ข้อมูลไม่ผ่าน Validation Struct",
 			accountID: "1",
 			requestBody: dto.UpdateAccountInput{

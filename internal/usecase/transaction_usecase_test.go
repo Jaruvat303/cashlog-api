@@ -847,9 +847,10 @@ func TestSyncTransaction(t *testing.T) {
 	mockTime, _ := timeutil.ParseAISlipTime(aiDate)
 	ownerAliases := []string{"jaruvat", "จารุวัฒน์"}
 	dimeAccounts := []domain.Account{
-		{ID: 1, Name: "Dime Save", MatchingKeywords: domain.StringSlice{"Dime! Save", "Dime Save", "Dime"}, IsActive: true},
-		{ID: 2, Name: "Dime FCD", MatchingKeywords: domain.StringSlice{"Dime! FCD", "Dime FCD"}, IsActive: true},
+		{ID: 1, Name: "Dime Save", MatchingKeywords: domain.StringSlice{"Dime! Save", "Dime Save", "Dime", "KKP", "เกียรตินาคินภัทร"}, IsActive: true},
+		{ID: 2, Name: "Dime FCD", MatchingKeywords: domain.StringSlice{"Dime! FCD", "Dime FCD", "FCD"}, IsActive: true},
 		{ID: 3, Name: "Dime USD", MatchingKeywords: domain.StringSlice{"Dime! USD", "Dime USD"}, IsActive: true},
+		{ID: 4, Name: "SCB", MatchingKeywords: domain.StringSlice{"SCB EASY", "SCB", "ไทยพาณิชย์"}, IsActive: true},
 	}
 
 	tests := []struct {
@@ -1218,6 +1219,164 @@ func TestSyncTransaction(t *testing.T) {
 			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
 				assert.ErrorIs(t, err, domain.ErrDuplicateRequest)
 				assert.Nil(t, result)
+			},
+		},
+		{
+			name:           "11. Transfer Auto-Destination - โอนจาก SCB ไป Dime Save เติมทั้ง from และ to อัตโนมัติ",
+			imageBytes:     fakeBytes,
+			localImageName: "scb_to_dime_save.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "scb_to_dime_save.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "scb_to_dime_save.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "scb_to_dime_save.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "scb_to_dime_save.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:             5000,
+					Currency:           "THB",
+					SenderName:         "นายจารุวัฒน์ ส.",
+					ReceiverName:       "นายจารุวัฒน์ ส.",
+					AppName:            "SCB EASY",
+					DestinationAppName: "เกียรตินาคินภัทร",
+					TransTime:          aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          5000,
+					TransactionType: domain.TransactionTypeTransfer,
+					SenderName:      "นายจารุวัฒน์ ส.",
+					ReceiverName:    "นายจารุวัฒน์ ส.",
+					FromAccountID:   pkg.PTR(int64(4)), // SCB
+					ToAccountID:     pkg.PTR(int64(1)), // Dime Save
+					LocalImageName:  "scb_to_dime_save.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "scb_to_dime_save.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.Equal(t, domain.TransactionTypeTransfer, result.TransactionType)
+					assert.Equal(t, pkg.PTR(int64(4)), result.FromAccountID)
+					assert.Equal(t, pkg.PTR(int64(1)), result.ToAccountID)
+				}
+			},
+		},
+		{
+			name:           "12. Transfer FX Exchange - ใบเสร็จแลกเงิน Dime Save -> Dime FCD เติมทั้ง from และ to อัตโนมัติ",
+			imageBytes:     fakeBytes,
+			localImageName: "dime_fx_exchange.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "dime_fx_exchange.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "dime_fx_exchange.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "dime_fx_exchange.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "dime_fx_exchange.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:             3310,
+					Currency:           "THB",
+					ExchangeRate:       33.10,
+					SenderName:         "Jaruvat",
+					ReceiverName:       "Jaruvat",
+					AppName:            "Dime! Save",
+					DestinationAppName: "Dime! FCD - USD",
+					TransTime:          aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          3310,
+					TransactionType: domain.TransactionTypeTransfer,
+					SenderName:      "Jaruvat",
+					ReceiverName:    "Jaruvat",
+					FromAccountID:   pkg.PTR(int64(1)), // Dime Save
+					ToAccountID:     pkg.PTR(int64(2)), // Dime FCD
+					LocalImageName:  "dime_fx_exchange.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "dime_fx_exchange.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.Equal(t, domain.TransactionTypeTransfer, result.TransactionType)
+					assert.Equal(t, pkg.PTR(int64(1)), result.FromAccountID)
+					assert.Equal(t, pkg.PTR(int64(2)), result.ToAccountID)
+				}
+			},
+		},
+		{
+			name:           "13. Income External Fallback - เงินเข้าจาก K PLUS เข้าบัญชี SCB อัตโนมัติ",
+			imageBytes:     fakeBytes,
+			localImageName: "income_kplus_to_scb.jpg",
+			setupMock: func(
+				repo *domain.TransactionRepositoryMock,
+				cache *domain.TransactionCacheRepositoryMock,
+				gemini *domain.GeminiSlipRepositoryMock,
+				account *domain.AccountRepositoryMock,
+				fxMock *domain.ExchangeRateProviderMock,
+			) {
+				cache.On("CheckFileExists", ctx, "income_kplus_to_scb.jpg").Return(false, nil)
+				repo.On("ExistsByLocalImageName", ctx, "income_kplus_to_scb.jpg").Return(false, nil)
+				account.On("GetAllActive", ctx).Return(dimeAccounts, nil)
+				cache.On("AcquireFileLock", ctx, "income_kplus_to_scb.jpg", 60*time.Second).Return(true, nil)
+				cache.On("ReleaseFileLock", ctx, "income_kplus_to_scb.jpg").Return(nil)
+
+				mockSlipData := &domain.GeminiSlipData{
+					Amount:             25000,
+					Currency:           "THB",
+					SenderName:         "บริษัท ABC จำกัด",
+					ReceiverName:       "นายจารุวัฒน์ ส.",
+					AppName:            "K PLUS",
+					DestinationAppName: "",
+					TransTime:          aiDate,
+				}
+				gemini.On("ExtractData", ctx, fakeBytes).Return(mockSlipData, nil)
+
+				expectedTx := &domain.Transaction{
+					Amount:          25000,
+					TransactionType: domain.TransactionTypeIncome,
+					SenderName:      "บริษัท ABC จำกัด",
+					ReceiverName:    "นายจารุวัฒน์ ส.",
+					AccountID:       pkg.PTR(int64(4)), // SCB fallback
+					LocalImageName:  "income_kplus_to_scb.jpg",
+					Source:          domain.TransactionSourceSlip,
+					TransactionDate: mockTime,
+				}
+				repo.On("Insert", ctx, expectedTx).Return(nil)
+				cache.On("SetFileCache", ctx, "income_kplus_to_scb.jpg").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:monthly:2026-12").Return(nil)
+				cache.On("InvalidateCache", ctx, "summary:yearly:2026").Return(nil)
+			},
+			expectedAssert: func(t *testing.T, result *domain.Transaction, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, result) {
+					assert.Equal(t, domain.TransactionTypeIncome, result.TransactionType)
+					assert.Equal(t, pkg.PTR(int64(4)), result.AccountID)
+				}
 			},
 		},
 	}

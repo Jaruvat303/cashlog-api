@@ -61,6 +61,11 @@ func TestSeedAccounts_SkipsWhenTableAlreadyPopulated(t *testing.T) {
 func TestInitAccountsSQL_UsesDoNothing(t *testing.T) {
 	assert.Contains(t, initAccountsSQL, "ON CONFLICT (name) DO NOTHING")
 	assert.NotContains(t, strings.ToUpper(initAccountsSQL), "DO UPDATE")
+	assert.NotContains(t, initAccountsSQL, ", 5000,")
+	assert.Contains(t, initAccountsSQL, "('SCB',")
+	assert.Contains(t, initAccountsSQL, "('Dime Save',")
+	assert.Contains(t, initAccountsSQL, "('Dime FCD',")
+	assert.Contains(t, initAccountsSQL, "('Dime USD',")
 }
 
 func TestSeedCategories_RenamesLegacyBackfillsMissingAndPreservesCustomValues(t *testing.T) {

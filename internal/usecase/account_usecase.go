@@ -64,6 +64,9 @@ func (a *accountUsecase) UpdateAccount(ctx context.Context, id uint, input domai
 	if input.AccountType != "" {
 		acc.AccountType = input.AccountType
 	}
+	if input.OpeningBalance != nil {
+		acc.OpeningBalance = *input.OpeningBalance
+	}
 	if input.MatchingKeywords != nil {
 		acc.MatchingKeywords = domain.StringSlice(input.MatchingKeywords)
 	}

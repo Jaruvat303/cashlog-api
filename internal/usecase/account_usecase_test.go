@@ -217,9 +217,12 @@ func TestFetchActiveAccounts(t *testing.T) {
 
 func TestUpdateAccount(t *testing.T) {
 	updatedBankIcon := "kbank"
+	updatedOpeningBalance := 25000.50
+	zeroOpeningBalance := 0.0
 	mockInput := domain.UpdateAccountParam{
 		Name:             "updated account",
 		AccountType:      "bank",
+		OpeningBalance:   &updatedOpeningBalance,
 		MatchingKeywords: []string{"updated", "account"},
 		BankIcon:         &updatedBankIcon,
 		IsActive:         new(bool),
@@ -253,6 +256,7 @@ func TestUpdateAccount(t *testing.T) {
 				repo.On("Update", mock.Anything, mock.MatchedBy(func(acc *domain.Account) bool {
 					return acc.Name == mockInput.Name &&
 						acc.AccountType == mockInput.AccountType &&
+						acc.OpeningBalance == *mockInput.OpeningBalance &&
 						acc.BankIcon == *mockInput.BankIcon &&
 						acc.IsActive == *mockInput.IsActive &&
 						assert.ObjectsAreEqual(domain.StringSlice(mockInput.MatchingKeywords), acc.MatchingKeywords)
@@ -261,7 +265,7 @@ func TestUpdateAccount(t *testing.T) {
 			expectedError: nil,
 		},
 		{
-			name:      "1b. Success - ล้างค่า BankIcon เป็นค่าว่างได้",
+			name:      "1b. Success - ล้างค่า BankIcon เป็นค่าว่างได้และคง OpeningBalance เดิมไว้เมื่อไม่ส่งมา",
 			accountID: uint(mockAcc.ID),
 			input: domain.UpdateAccountParam{
 				BankIcon: new(string), // ตั้งใจส่ง "" เข้ามาเพื่อล้างค่า BankIcon เดิม
@@ -270,7 +274,22 @@ func TestUpdateAccount(t *testing.T) {
 				accCopy := *mockAcc
 				repo.On("GetByID", mock.Anything, uint(mockAcc.ID)).Return(&accCopy, nil)
 				repo.On("Update", mock.Anything, mock.MatchedBy(func(acc *domain.Account) bool {
-					return acc.BankIcon == ""
+					return acc.BankIcon == "" && acc.OpeningBalance == mockAcc.OpeningBalance
+				}), uint(mockAcc.ID)).Return(nil)
+			},
+			expectedError: nil,
+		},
+		{
+			name:      "1c. Success - ตั้งค่า OpeningBalance เป็น 0 ได้",
+			accountID: uint(mockAcc.ID),
+			input: domain.UpdateAccountParam{
+				OpeningBalance: &zeroOpeningBalance,
+			},
+			setupMock: func(repo *domain.AccountRepositoryMock) {
+				accCopy := *mockAcc
+				repo.On("GetByID", mock.Anything, uint(mockAcc.ID)).Return(&accCopy, nil)
+				repo.On("Update", mock.Anything, mock.MatchedBy(func(acc *domain.Account) bool {
+					return acc.OpeningBalance == 0.0
 				}), uint(mockAcc.ID)).Return(nil)
 			},
 			expectedError: nil,

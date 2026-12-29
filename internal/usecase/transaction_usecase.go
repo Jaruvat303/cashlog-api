@@ -616,16 +616,13 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 	// BR-1: จำแนกประเภทธุรกรรมจากชื่อผู้ส่ง/ผู้รับเทียบกับ OWNER_NAME_ALIASES
 	txType := classifyTransactionType(slipResult.SenderName, slipResult.ReceiverName, t.ownerNameAliases)
 
-	// BR-2: จับคู่บัญชีจาก app_name เทียบกับ MatchingKeywords ของบัญชีที่ active อยู่
-	matchedAccountID := matchAccountByKeyword(slipResult.AppName, activeAccounts)
-
-	var accountID, fromAccountID *int64
-	if txType == domain.TransactionTypeTransfer {
-		// Transfer: match เฉพาะ from_account_id, to_account_id ปล่อย nil เสมอ (Decision #23)
-		fromAccountID = matchedAccountID
-	} else {
-		accountID = matchedAccountID
-	}
+	// BR-2: จับคู่บัญชีจาก app_name/destination_app_name พร้อม default routing สำหรับ Transfer และ Income
+	accountID, fromAccountID, toAccountID := resolveSlipAccounts(
+		txType,
+		slipResult.AppName,
+		slipResult.DestinationAppName,
+		activeAccounts,
+	)
 
 	// บันทึก Transaction ใหม่ลงในฐานข้อมูล
 	// CategoryID ปล่อย nil เสมอสำหรับ auto-scan (Gemini ไม่มีทางรู้ category จริง) — user PATCH เอาเอง
@@ -637,6 +634,7 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 		Note:            note,
 		AccountID:       accountID,
 		FromAccountID:   fromAccountID,
+		ToAccountID:     toAccountID,
 		LocalImageName:  localImageName,
 		TransactionDate: parsedTime,
 		Source:          domain.TransactionSourceSlip,

@@ -12,6 +12,7 @@ func init() {
 	loc, err := time.LoadLocation("Asia/Bangkok")
 	if err != nil {
 		BangKokLoc = time.Local
+		return
 	}
 	BangKokLoc = loc
 }

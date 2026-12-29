@@ -1413,6 +1413,11 @@ const docTemplate = `{
                     "maxLength": 100,
                     "minLength": 1,
                     "example": "SCB"
+                },
+                "opening_balance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "example": 1000
                 }
             }
         },

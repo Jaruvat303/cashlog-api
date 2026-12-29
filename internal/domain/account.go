@@ -78,6 +78,7 @@ type CreateAccountParam struct {
 type UpdateAccountParam struct {
 	Name             string
 	AccountType      string
+	OpeningBalance   *float64
 	MatchingKeywords []string
 	BankIcon         *string
 	IsActive         *bool

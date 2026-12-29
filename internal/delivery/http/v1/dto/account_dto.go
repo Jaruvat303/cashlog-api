@@ -26,6 +26,7 @@ type CreateAccountInput struct {
 type UpdateAccountInput struct {
 	Name             *string   `json:"name" validate:"omitempty,min=1,max=100" example:"SCB"`
 	AccountType      *string   `json:"account_type" validate:"omitempty,oneof=cash bank investment ewallet" example:"bank"`
+	OpeningBalance   *float64  `json:"opening_balance" validate:"omitempty,gte=0" example:"1000"`
 	MatchingKeywords *[]string `json:"matching_keywords" validate:"omitempty,dive,required" example:"SCB"`
 	BankIcon         *string   `json:"bank_icon" validate:"omitempty,min=1,max=100" example:"scb"`
 	IsActive         *bool     `json:"is_active" example:"true"`
@@ -53,6 +54,8 @@ func (u *UpdateAccountInput) ToDomainUpdateParam() domain.UpdateAccountParam {
 	if u.AccountType != nil {
 		param.AccountType = *u.AccountType
 	}
+
+	param.OpeningBalance = u.OpeningBalance
 
 	if u.MatchingKeywords != nil {
 		param.MatchingKeywords = *u.MatchingKeywords

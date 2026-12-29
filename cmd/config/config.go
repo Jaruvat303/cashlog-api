@@ -48,7 +48,7 @@ func LoadConfig() *Config {
 		AppEnv:            getEnv("APP_ENV", "development"),
 		Port:              getEnv("PORT", "8080"),
 		APIKey:            getEnv("API_KEY", ""), // ปล่อยว่างไว้ หากไม่มีจะไปเช็ต Error ด้านล่าง
-		OwnerNameAliases:  getEnvAsStringSlice("OWNER_NAME_ALIASES", []string{"jaruvat", "JARUVAT", "Jaruvat", "จารุุวัฒน์"}),
+		OwnerNameAliases:  getEnvAsStringSlice("OWNER_NAME_ALIASES", []string{"jaruvat", "JARUVAT", "Jaruvat", "จารุวัฒน์"}),
 		DBURL:             getEnv("DB_URL", ""), // ปล่อยว่างไว้ หากไม่มีจะไปเช็ต Error ด้านล่าง
 		DBMaxIdleConns:    getEnvAsInt("DB_MAX_IDEL_CONNS", 10),
 		DBMaxOpenConns:    getEnvAsInt("DB_MAX_OPEN_CONNS", 100),

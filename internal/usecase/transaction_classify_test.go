@@ -183,6 +183,15 @@ func TestMatchAccountByKeyword(t *testing.T) {
 			activeAccounts: activeAccounts,
 			expected:       ptr(3),
 		},
+		{
+			name:    "11. วัดความยาวด้วยจำนวนตัวอักษร (UTF-8 runes) ไม่ใช่ bytes: ภาษาอังกฤษ 8 ตัวอักษรต้องชนะไทย 5 ตัวอักษร (15 bytes)",
+			appName: "SCB EASY กสิกร",
+			activeAccounts: []domain.Account{
+				{ID: 10, MatchingKeywords: domain.StringSlice{"กสิกร"}},    // 5 runes (15 bytes)
+				{ID: 20, MatchingKeywords: domain.StringSlice{"SCB EASY"}}, // 8 runes (8 bytes)
+			},
+			expected: ptr(20),
+		},
 	}
 
 	for _, tt := range tests {
@@ -195,6 +204,149 @@ func TestMatchAccountByKeyword(t *testing.T) {
 					assert.Equal(t, *tt.expected, *result)
 				}
 			}
+		})
+	}
+}
+
+func TestResolveSlipAccounts(t *testing.T) {
+	ptr := func(id int64) *int64 { return &id }
+
+	standardAccounts := []domain.Account{
+		{ID: 1, Name: "SCB", MatchingKeywords: domain.StringSlice{"SCB EASY", "SCB", "ไทยพาณิชย์"}, IsActive: true},
+		{ID: 2, Name: "Dime Save", MatchingKeywords: domain.StringSlice{"Dime! Save", "Dime Save", "Dime", "KKP", "เกียรตินาคินภัทร"}, IsActive: true},
+		{ID: 3, Name: "Dime FCD", MatchingKeywords: domain.StringSlice{"Dime! FCD", "Dime FCD", "FCD"}, IsActive: true},
+		{ID: 4, Name: "Dime USD", MatchingKeywords: domain.StringSlice{"Dime! USD", "Dime USD"}, IsActive: true},
+	}
+
+	tests := []struct {
+		name               string
+		txType             string
+		appName            string
+		destinationAppName string
+		activeAccounts     []domain.Account
+		wantAccountID      *int64
+		wantFromID         *int64
+		wantToID           *int64
+	}{
+		{
+			name:               "1. Expense: SCB จ่ายร้านค้า -> account_id = SCB",
+			txType:             domain.TransactionTypeExpense,
+			appName:            "SCB EASY",
+			destinationAppName: "",
+			activeAccounts:     standardAccounts,
+			wantAccountID:      ptr(1),
+		},
+		{
+			name:               "2. Transfer: SCB -> KKP (ระบุ destination บนสลิป) -> from=SCB, to=Dime Save",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "SCB EASY",
+			destinationAppName: "เกียรตินาคินภัทร",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(1),
+			wantToID:           ptr(2),
+		},
+		{
+			name:               "3. Transfer: SCB -> (สลิปไม่เห็นปลายทาง) -> fallback to=Dime Save",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "SCB EASY",
+			destinationAppName: "",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(1),
+			wantToID:           ptr(2),
+		},
+		{
+			name:               "4. Transfer: ใบเสร็จแลกเงิน Dime Save -> Dime FCD (มี destination) -> from=Dime Save, to=Dime FCD",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "Dime! Save",
+			destinationAppName: "Dime! FCD - USD",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(2),
+			wantToID:           ptr(3),
+		},
+		{
+			name:               "5. Transfer: ใบเสร็จแลกเงิน Dime Save -> (ไม่มี destination) -> fallback to=Dime FCD",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "Dime! Save",
+			destinationAppName: "",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(2),
+			wantToID:           ptr(3),
+		},
+		{
+			name:               "6. Transfer: ใบเสร็จแลกเงิน อ่านได้แค่ปลายทาง Dime FCD -> fallback from=Dime Save",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "",
+			destinationAppName: "Dime! FCD - USD",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(2),
+			wantToID:           ptr(3),
+		},
+		{
+			name:               "7. Transfer: ถอน Dime Save -> SCB (ระบุปลายทาง SCB ชัดเจน) -> ไม่โดน fallback เป็น Dime FCD ทับ",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "Dime! Save",
+			destinationAppName: "ไทยพาณิชย์",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(2),
+			wantToID:           ptr(1),
+		},
+		{
+			name:               "8. Transfer: Dime FCD -> Dime USD -> from=Dime FCD, to=Dime USD",
+			txType:             domain.TransactionTypeTransfer,
+			appName:            "Dime! FCD - USD",
+			destinationAppName: "Dime! USD",
+			activeAccounts:     standardAccounts,
+			wantFromID:         ptr(3),
+			wantToID:           ptr(4),
+		},
+		{
+			name:               "9. Income: เงินเข้าจาก K PLUS -> SCB (มี destination) -> account_id = SCB",
+			txType:             domain.TransactionTypeIncome,
+			appName:            "K PLUS",
+			destinationAppName: "ไทยพาณิชย์",
+			activeAccounts:     standardAccounts,
+			wantAccountID:      ptr(1),
+		},
+		{
+			name:               "10. Income: เงินเข้าจาก K PLUS (ไม่เห็นปลายทาง) -> fallback เป็น SCB",
+			txType:             domain.TransactionTypeIncome,
+			appName:            "K PLUS",
+			destinationAppName: "",
+			activeAccounts:     standardAccounts,
+			wantAccountID:      ptr(1),
+		},
+		{
+			name:               "11. Income: ขายหุ้นสหรัฐบน Dime! (บัญชีรับเงิน Dime! FCD - USD) -> account_id = Dime FCD",
+			txType:             domain.TransactionTypeIncome,
+			appName:            "Dime! FCD - USD",
+			destinationAppName: "Dime! FCD - USD",
+			activeAccounts:     standardAccounts,
+			wantAccountID:      ptr(3),
+		},
+		{
+			name:               "12. Income: ขายหุ้นสหรัฐบน Dime! (ใส่ใน app_name อย่างเดียว) -> account_id = Dime FCD",
+			txType:             domain.TransactionTypeIncome,
+			appName:            "Dime! FCD - USD",
+			destinationAppName: "",
+			activeAccounts:     standardAccounts,
+			wantAccountID:      ptr(3),
+		},
+		{
+			name:               "13. Income: ไม่มีบัญชีในระบบเลย -> nil ไม่ crash",
+			txType:             domain.TransactionTypeIncome,
+			appName:            "K PLUS",
+			destinationAppName: "",
+			activeAccounts:     []domain.Account{},
+			wantAccountID:      nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gotAcc, gotFrom, gotTo := resolveSlipAccounts(tt.txType, tt.appName, tt.destinationAppName, tt.activeAccounts)
+			assert.Equal(t, tt.wantAccountID, gotAcc)
+			assert.Equal(t, tt.wantFromID, gotFrom)
+			assert.Equal(t, tt.wantToID, gotTo)
 		})
 	}
 }
