@@ -79,6 +79,8 @@ type CacheRepository interface {
 type TransactionUsecase interface {
 	// SyncTransaction รับไฟล์ภาพสลิปในรูปแบบ byte array และชื่อไฟล์ภาพ เพื่อไปประมาลผลและบันทึกข้อมูล
 	SyncTransaction(ctx context.Context, imageBytes []byte, localImageName string) (*Transaction, error)
+	// ParseVoiceExpense แปลงข้อความที่ถอดจากเสียงพูดเป็น Draft รายจ่ายโดยใช้ AI จับคู่หมวดหมู่จริงในระบบ (ยังไม่บันทึกลง DB)
+	ParseVoiceExpense(ctx context.Context, transcript string) (*VoiceExpenseDraft, error)
 	// CreateTransaction สร้างธุรกรรม income/expense แบบ manual (ไม่ผ่านสลิป)
 	CreateTransaction(ctx context.Context, input CreateTransactionParam) (*Transaction, error)
 	// CreateTransfer สร้างธุรกรรม transfer แบบ manual ระหว่าง 2 บัญชี
@@ -137,6 +139,14 @@ type QueryTransactionParam struct {
 	EndDate   time.Time
 	Limit     int
 	Offset    int
+}
+
+// VoiceExpenseDraft คือผลลัพธ์ชั่วคราวจากการแปลงคำพูดเพื่อแสดงให้ผู้ใช้พรีวิวก่อนบันทึกจริง
+type VoiceExpenseDraft struct {
+	Amount        float64
+	Note          string
+	Category      *Category
+	RawTranscript string
 }
 
 // สิ่งที่ UseCase ส่งกลับไปให้ Handler (ประกอบด้วยข้อมูล และข้อมูลสรุปจำนวน)

@@ -20,6 +20,15 @@ func (m *TransactionUsecaseMock) SyncTransaction(ctx context.Context, imageBytes
 	return args.Get(0).(*Transaction), args.Error(1)
 }
 
+func (m *TransactionUsecaseMock) ParseVoiceExpense(ctx context.Context, transcript string) (*VoiceExpenseDraft, error) {
+	args := m.Called(ctx, transcript)
+
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*VoiceExpenseDraft), args.Error(1)
+}
+
 func (m *TransactionUsecaseMock) CreateTransaction(ctx context.Context, input CreateTransactionParam) (*Transaction, error) {
 	args := m.Called(ctx, input)
 	if args.Get(0) == nil {

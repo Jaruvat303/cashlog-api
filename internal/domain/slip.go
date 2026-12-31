@@ -16,6 +16,13 @@ type GeminiSlipData struct {
 	TransTime          string  `json:"trans_time"`
 }
 
+type GeminiVoiceData struct {
+	Amount     float64 `json:"amount"`
+	Note       string  `json:"note"`
+	CategoryID int64   `json:"category_id"`
+}
+
 type GeminiSlipRepository interface {
 	ExtractData(ctx context.Context, imageData []byte) (*GeminiSlipData, error)
+	ParseVoiceExpense(ctx context.Context, transcript string, categories []Category) (*GeminiVoiceData, error)
 }

@@ -1406,3 +1406,117 @@ func TestSyncTransaction(t *testing.T) {
 		})
 	}
 }
+
+func TestParseVoiceExpense(t *testing.T) {
+	ctx := context.Background()
+	expenseCategories := []domain.Category{
+		{ID: 3, Name: "อาหารและเครื่องดื่ม", Type: domain.TransactionTypeExpense, IconKey: "utensils", ColorHex: "#EF4444"},
+		{ID: 7, Name: "การเดินทาง", Type: domain.TransactionTypeExpense, IconKey: "car", ColorHex: "#3B82F6"},
+	}
+
+	tests := []struct {
+		name           string
+		transcript     string
+		setupMock      func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock)
+		expectedAssert func(t *testing.T, draft *domain.VoiceExpenseDraft, err error)
+	}{
+		{
+			name:       "1. Success - matches valid expense category and rounds amount",
+			transcript: "  ซื้อกาแฟเย็น 65.50 บาท  ",
+			setupMock: func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock) {
+				catRepo.On("GetByType", ctx, domain.TransactionTypeExpense).Return(expenseCategories, nil)
+				geminiRepo.On("ParseVoiceExpense", ctx, "ซื้อกาแฟเย็น 65.50 บาท", expenseCategories).Return(&domain.GeminiVoiceData{
+					Amount:     65.504,
+					Note:       " กาแฟเย็น ",
+					CategoryID: 3,
+				}, nil)
+			},
+			expectedAssert: func(t *testing.T, draft *domain.VoiceExpenseDraft, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, draft) {
+					assert.Equal(t, 65.50, draft.Amount)
+					assert.Equal(t, "กาแฟเย็น", draft.Note)
+					assert.Equal(t, "ซื้อกาแฟเย็น 65.50 บาท", draft.RawTranscript)
+					if assert.NotNil(t, draft.Category) {
+						assert.Equal(t, int64(3), draft.Category.ID)
+						assert.Equal(t, "อาหารและเครื่องดื่ม", draft.Category.Name)
+					}
+				}
+			},
+		},
+		{
+			name:       "2. Hallucinated category_id falls back to nil category",
+			transcript: "ซื้อของใช้ 120",
+			setupMock: func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock) {
+				catRepo.On("GetByType", ctx, domain.TransactionTypeExpense).Return(expenseCategories, nil)
+				geminiRepo.On("ParseVoiceExpense", ctx, "ซื้อของใช้ 120", expenseCategories).Return(&domain.GeminiVoiceData{
+					Amount:     120,
+					Note:       "ของใช้",
+					CategoryID: 999,
+				}, nil)
+			},
+			expectedAssert: func(t *testing.T, draft *domain.VoiceExpenseDraft, err error) {
+				assert.NoError(t, err)
+				if assert.NotNil(t, draft) {
+					assert.Equal(t, 120.0, draft.Amount)
+					assert.Nil(t, draft.Category)
+				}
+			},
+		},
+		{
+			name:       "3. Zero or missing amount returns ErrVoiceParseFailed",
+			transcript: "ซื้อกาแฟเย็น",
+			setupMock: func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock) {
+				catRepo.On("GetByType", ctx, domain.TransactionTypeExpense).Return(expenseCategories, nil)
+				geminiRepo.On("ParseVoiceExpense", ctx, "ซื้อกาแฟเย็น", expenseCategories).Return(&domain.GeminiVoiceData{
+					Amount:     0,
+					Note:       "กาแฟเย็น",
+					CategoryID: 3,
+				}, nil)
+			},
+			expectedAssert: func(t *testing.T, draft *domain.VoiceExpenseDraft, err error) {
+				assert.ErrorIs(t, err, domain.ErrVoiceParseFailed)
+				assert.Nil(t, draft)
+			},
+		},
+		{
+			name:       "4. Whitespace-only transcript returns ErrInvalidInput without calling Gemini",
+			transcript: "   ",
+			setupMock:  func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock) {},
+			expectedAssert: func(t *testing.T, draft *domain.VoiceExpenseDraft, err error) {
+				assert.ErrorIs(t, err, domain.ErrInvalidInput)
+				assert.Nil(t, draft)
+			},
+		},
+		{
+			name:       "5. Gemini quota exhausted propagates error",
+			transcript: "ข้าวผัด 55",
+			setupMock: func(catRepo *domain.CategoryRepositoryMock, geminiRepo *domain.GeminiSlipRepositoryMock) {
+				catRepo.On("GetByType", ctx, domain.TransactionTypeExpense).Return(expenseCategories, nil)
+				geminiRepo.On("ParseVoiceExpense", ctx, "ข้าวผัด 55", expenseCategories).Return(nil, domain.ErrGeminiQuotaExhausted)
+			},
+			expectedAssert: func(t *testing.T, draft *domain.VoiceExpenseDraft, err error) {
+				assert.ErrorIs(t, err, domain.ErrGeminiQuotaExhausted)
+				assert.Nil(t, draft)
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockCatRepo := new(domain.CategoryRepositoryMock)
+			mockGemini := new(domain.GeminiSlipRepositoryMock)
+			mockLogger := logger.NewNopLogger()
+
+			tt.setupMock(mockCatRepo, mockGemini)
+
+			txUsecase := usecase.NewTransactionUsecase(nil, nil, mockGemini, nil, mockCatRepo, nil, nil, mockLogger)
+
+			draft, err := txUsecase.ParseVoiceExpense(ctx, tt.transcript)
+
+			tt.expectedAssert(t, draft, err)
+			mockCatRepo.AssertExpectations(t)
+			mockGemini.AssertExpectations(t)
+		})
+	}
+}

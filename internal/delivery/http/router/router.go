@@ -41,6 +41,7 @@ func SetupRoutes(app *fiber.App,
 	// Rate Limiting Middleware
 	generalRateLimiter := middleware.NewRateLimiter(60, 60*time.Second) // จำกัดคำขอทั่วไป 60 ครั้งต่อ 60 วินาที
 	slipRateLimiter := middleware.NewRateLimiter(10, 60*time.Second)    // จำกัดคำขอสำหรับการอัปโหลดสลิป 10 ครั้งต่อ 60 วินาที
+	voiceRateLimiter := middleware.NewRateLimiter(20, 60*time.Second)   // จำกัดคำขอสำหรับการแปลงคำพูดด้วย AI 20 ครั้งต่อ 60 วินาที
 
 	// กำหนดและผูกเส้นทาง API Endpoint ตามสัญญา RESTful Spec
 	// authMiddleware ครอบเฉพาะ /api/v1 group เท่านั้น — /health, /metrics, /swagger ต้องไม่ต้องใช้ API key
@@ -55,6 +56,7 @@ func SetupRoutes(app *fiber.App,
 	tx.Post("/", txHandler.CreateTransaction)
 	tx.Post("/transfer", txHandler.CreateTransfer)
 	tx.Post("/upload-slip", slipRateLimiter, txHandler.UplaodSlipAndLog)
+	tx.Post("/parse-voice", voiceRateLimiter, txHandler.ParseVoiceExpense)
 	tx.Patch("/:id", txHandler.UpdateTransaction)
 	tx.Delete("/:id", txHandler.DeleteTransaction)
 

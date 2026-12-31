@@ -14,6 +14,7 @@ var (
 	ErrGeminiUnavailable    = errors.New("gemini_unavailable")     // Gemini Service ล่ม / ติด 5xx
 	ErrGeminiEmptyResponse  = errors.New("gemini_empty_response")  // AI ไม่ตอบกลับมา
 	ErrSlipParseFailed      = errors.New("slip_parse_failed")      // Unmarshal JSON จาก AI ไม่ผ่าน
+	ErrVoiceParseFailed     = errors.New("voice_parse_failed")     // ไม่สามารถแยกจำนวนเงินหรือข้อมูลรายการจากคำพูดได้
 
 	ErrAccountInactive               = errors.New("account_inactive")                  // อ้างอิง account ที่ is_active=false
 	ErrTransferSameAccount           = errors.New("transfer_same_account")             // from_account_id == to_account_id

@@ -36,25 +36,25 @@ const docTemplate = `{
                     "200": {
                         "description": "FetchActiveAccounts successful \u003cbr\u003emessage: FetchActiveAccounts successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse"
+                            "$ref": "#/definitions/response.JsonResponse-array_dto_AccountResponse"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -78,7 +78,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateAccountInput"
+                            "$ref": "#/definitions/dto.CreateAccountInput"
                         }
                     }
                 ],
@@ -86,31 +86,31 @@ const docTemplate = `{
                     "201": {
                         "description": "create account successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_AccountResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid JSON format.  2. Validation failed for the request data.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -142,25 +142,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003eMessage: Invalid ID format. The path parameter 'id' must be a positive integer.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -191,7 +191,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateAccountInput"
+                            "$ref": "#/definitions/dto.UpdateAccountInput"
                         }
                     }
                 ],
@@ -199,31 +199,31 @@ const docTemplate = `{
                     "200": {
                         "description": "update account successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_AccountResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid ID format (must be a positive integer) 2. Invalid JSON format 3. Validation failed for the request data",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -259,31 +259,31 @@ const docTemplate = `{
                     "200": {
                         "description": "FetchCategoriesByType successful \u003cbr\u003emessage: FetchCategoriesByType successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse"
+                            "$ref": "#/definitions/response.JsonResponse-array_dto_CategoryResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: Invalid query parameter 'type'. Allowed values are 'expense' or 'income'.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -307,7 +307,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateCategoryInput"
+                            "$ref": "#/definitions/dto.CreateCategoryInput"
                         }
                     }
                 ],
@@ -315,31 +315,31 @@ const docTemplate = `{
                     "201": {
                         "description": "create category successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_CategoryResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid JSON format.  2. Validation failed for the request data.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -371,25 +371,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003eMessage: Invalid ID format. The path parameter 'id' must be a positive integer.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -420,7 +420,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateCategoryInput"
+                            "$ref": "#/definitions/dto.UpdateCategoryInput"
                         }
                     }
                 ],
@@ -428,31 +428,31 @@ const docTemplate = `{
                     "200": {
                         "description": "update category successfull",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_CategoryResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid ID format (must be a positive integer) 2. Invalid JSON format 3. Validation failed for the request data",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -478,7 +478,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransactionInput"
+                            "$ref": "#/definitions/dto.CreateTransactionInput"
                         }
                     }
                 ],
@@ -486,31 +486,31 @@ const docTemplate = `{
                     "201": {
                         "description": "Transaction created successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_TransactionResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid JSON format. 2. Validation failed for the request data.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -561,25 +561,83 @@ const docTemplate = `{
                     "200": {
                         "description": "ดึงข้อมูล Transaction สำเร็จ",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.PaginatedResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse"
+                            "$ref": "#/definitions/response.PaginatedResponse-dto_TransactionResponse"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
+                        }
+                    }
+                }
+            }
+        },
+        "/transactions/parse-voice": {
+            "post": {
+                "description": "รับข้อความจาก Speech-to-Text บนเครื่องผู้ใช้ แล้วให้ Gemini แยกยอดเงิน โน้ต และจับคู่หมวดหมู่รายจ่ายจริงในระบบเพื่อแสดงพรีวิวก่อนบันทึก",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction"
+                ],
+                "summary": "แปลงข้อความคำพูดเป็น Draft รายจ่ายด้วย AI",
+                "parameters": [
+                    {
+                        "description": "ข้อความที่ถอดจากเสียงพูด",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.ParseVoiceInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Voice expense parsed successfully",
+                        "schema": {
+                            "$ref": "#/definitions/response.JsonResponse-dto_VoiceDraftResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request \u003cbr\u003eerror_code: BAD_REQUEST_PARAMETERS or INVALID_INPUT_PARAMETERS",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity \u003cbr\u003eerror_code: VOICE_PARSE_FAILED",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway \u003cbr\u003eerror_code: GEMINI_SERVICE_ERROR",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable \u003cbr\u003eerror_code: GEMINI_QUOTA_EXHAUSTED",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -627,31 +685,31 @@ const docTemplate = `{
                     "200": {
                         "description": "Dashboard summary fetched successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_DashboardSummaryResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_DashboardSummaryResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: Invalid query parameter 'scope'. Allowed values are 'monthly' or 'yearly'.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -677,7 +735,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransferInput"
+                            "$ref": "#/definitions/dto.CreateTransferInput"
                         }
                     }
                 ],
@@ -685,31 +743,31 @@ const docTemplate = `{
                     "201": {
                         "description": "Transfer created successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_TransactionResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid JSON format. 2. Validation failed for the request data. 3. from_account_id เท่ากับ to_account_id. 4. category_id ถูกส่งมาสำหรับ transfer",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -751,31 +809,31 @@ const docTemplate = `{
                     "200": {
                         "description": "Trend data fetched successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TrendResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_TrendResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: invalid input parameters: granularity must be 'month' or 'year' / year must be between 2000 and \u003ccurrent+1\u003e",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -814,31 +872,31 @@ const docTemplate = `{
                     "201": {
                         "description": "Transaction processed successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_CategoryResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Missing required form field 'local_image_name' 2. Missing required file 'image' in multipart/form-data request.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -870,25 +928,25 @@ const docTemplate = `{
                     "200": {
                         "description": "Transaction deleted successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_EmptyData"
+                            "$ref": "#/definitions/response.JsonResponse-dto_EmptyData"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid ID format. The path parameter 'id' must be a positive integer.",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -919,7 +977,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateTransactionInput"
+                            "$ref": "#/definitions/dto.UpdateTransactionInput"
                         }
                     }
                 ],
@@ -927,31 +985,31 @@ const docTemplate = `{
                     "200": {
                         "description": "Transaction updated successfully",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse"
+                            "$ref": "#/definitions/response.JsonResponse-dto_TransactionResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request  \u003cbr\u003eerror_code: INVALID_INPUT_PARAMETERS \u003cbr\u003emessage: 1. Invalid ID format. The path parameter 'id' must be a positive integer. 2. Invalid JSON format. 3. Validation failed for the request data",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "499": {
                         "description": "Client Closed Request  \u003cbr\u003eerror_code: REQUEST_CANCELED \u003cbr\u003emessage: The request was canceled by the user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error \u003cbr\u003eerror_code: INTERNAL_SERVER_ERROR or INTERNAL_DATABASE_ERROR \u003cbr\u003emessage: Something went wrong, please try again later",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     },
                     "504": {
                         "description": "Gateway Timeout \u003cbr\u003eerror_code: DATABASE_TIMEOUT \u003cbr\u003emessage: The database operation timed out, please try again",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO"
+                            "$ref": "#/definitions/dto.ErrorResponseDTO"
                         }
                     }
                 }
@@ -959,7 +1017,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse": {
+        "dto.AccountResponse": {
             "type": "object",
             "properties": {
                 "account_type": {
@@ -997,7 +1055,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO": {
+        "dto.CategoryBreakdownDTO": {
             "type": "object",
             "properties": {
                 "category_id": {
@@ -1019,7 +1077,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse": {
+        "dto.CategoryResponse": {
             "type": "object",
             "properties": {
                 "color_hex": {
@@ -1044,7 +1102,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateAccountInput": {
+        "dto.CreateAccountInput": {
             "type": "object",
             "required": [
                 "account_type",
@@ -1090,7 +1148,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateCategoryInput": {
+        "dto.CreateCategoryInput": {
             "type": "object",
             "required": [
                 "name",
@@ -1121,7 +1179,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransactionInput": {
+        "dto.CreateTransactionInput": {
             "type": "object",
             "required": [
                 "account_id",
@@ -1160,7 +1218,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransferInput": {
+        "dto.CreateTransferInput": {
             "type": "object",
             "required": [
                 "amount",
@@ -1195,19 +1253,19 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.DashboardSummaryResponse": {
+        "dto.DashboardSummaryResponse": {
             "type": "object",
             "properties": {
                 "expense": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO"
+                        "$ref": "#/definitions/dto.CategoryBreakdownDTO"
                     }
                 },
                 "income": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO"
+                        "$ref": "#/definitions/dto.CategoryBreakdownDTO"
                     }
                 },
                 "month": {
@@ -1230,10 +1288,10 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.EmptyData": {
+        "dto.EmptyData": {
             "type": "object"
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO": {
+        "dto.ErrorResponseDTO": {
             "type": "object",
             "properties": {
                 "error_code": {
@@ -1250,7 +1308,21 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionCategoryInfo": {
+        "dto.ParseVoiceInput": {
+            "type": "object",
+            "required": [
+                "transcript"
+            ],
+            "properties": {
+                "transcript": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "example": "ซื้อกาแฟเย็น 65 บาท"
+                }
+            }
+        },
+        "dto.TransactionCategoryInfo": {
             "type": "object",
             "properties": {
                 "color_hex": {
@@ -1275,7 +1347,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse": {
+        "dto.TransactionResponse": {
             "type": "object",
             "properties": {
                 "account_id": {
@@ -1290,7 +1362,7 @@ const docTemplate = `{
                     "description": "แนบข้อมูลหมวดหมู่ย่อยแบบ Nested Object",
                     "allOf": [
                         {
-                            "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionCategoryInfo"
+                            "$ref": "#/definitions/dto.TransactionCategoryInfo"
                         }
                     ]
                 },
@@ -1336,7 +1408,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendBucketDTO": {
+        "dto.TrendBucketDTO": {
             "type": "object",
             "properties": {
                 "month": {
@@ -1356,13 +1428,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendResponse": {
+        "dto.TrendResponse": {
             "type": "object",
             "properties": {
                 "buckets": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendBucketDTO"
+                        "$ref": "#/definitions/dto.TrendBucketDTO"
                     }
                 },
                 "granularity": {
@@ -1373,7 +1445,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateAccountInput": {
+        "dto.UpdateAccountInput": {
             "type": "object",
             "required": [
                 "matching_keywords"
@@ -1421,7 +1493,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateCategoryInput": {
+        "dto.UpdateCategoryInput": {
             "type": "object",
             "properties": {
                 "color_hex": {
@@ -1448,7 +1520,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateTransactionInput": {
+        "dto.UpdateTransactionInput": {
             "type": "object",
             "properties": {
                 "account_id": {
@@ -1491,13 +1563,33 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse": {
+        "dto.VoiceDraftResponse": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number",
+                    "example": 65
+                },
+                "category": {
+                    "$ref": "#/definitions/dto.TransactionCategoryInfo"
+                },
+                "note": {
+                    "type": "string",
+                    "example": "กาแฟเย็น"
+                },
+                "raw_transcript": {
+                    "type": "string",
+                    "example": "ซื้อกาแฟเย็น 65 บาท"
+                }
+            }
+        },
+        "response.JsonResponse-array_dto_AccountResponse": {
             "type": "object",
             "properties": {
                 "data": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse"
+                        "$ref": "#/definitions/dto.AccountResponse"
                     }
                 },
                 "message": {
@@ -1509,13 +1601,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse": {
+        "response.JsonResponse-array_dto_CategoryResponse": {
             "type": "object",
             "properties": {
                 "data": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse"
+                        "$ref": "#/definitions/dto.CategoryResponse"
                     }
                 },
                 "message": {
@@ -1527,11 +1619,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse": {
+        "response.JsonResponse-dto_AccountResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse"
+                    "$ref": "#/definitions/dto.AccountResponse"
                 },
                 "message": {
                     "type": "string"
@@ -1542,11 +1634,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse": {
+        "response.JsonResponse-dto_CategoryResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse"
+                    "$ref": "#/definitions/dto.CategoryResponse"
                 },
                 "message": {
                     "type": "string"
@@ -1557,11 +1649,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_DashboardSummaryResponse": {
+        "response.JsonResponse-dto_DashboardSummaryResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.DashboardSummaryResponse"
+                    "$ref": "#/definitions/dto.DashboardSummaryResponse"
                 },
                 "message": {
                     "type": "string"
@@ -1572,11 +1664,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_EmptyData": {
+        "response.JsonResponse-dto_EmptyData": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.EmptyData"
+                    "$ref": "#/definitions/dto.EmptyData"
                 },
                 "message": {
                     "type": "string"
@@ -1587,11 +1679,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse": {
+        "response.JsonResponse-dto_TransactionResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse"
+                    "$ref": "#/definitions/dto.TransactionResponse"
                 },
                 "message": {
                     "type": "string"
@@ -1602,11 +1694,11 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TrendResponse": {
+        "response.JsonResponse-dto_TrendResponse": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendResponse"
+                    "$ref": "#/definitions/dto.TrendResponse"
                 },
                 "message": {
                     "type": "string"
@@ -1617,20 +1709,35 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.PaginatedResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse": {
+        "response.JsonResponse-dto_VoiceDraftResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/dto.VoiceDraftResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "response.PaginatedResponse-dto_TransactionResponse": {
             "type": "object",
             "properties": {
                 "data": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse"
+                        "$ref": "#/definitions/dto.TransactionResponse"
                     }
                 },
                 "message": {
                     "type": "string"
                 },
                 "meta": {
-                    "$ref": "#/definitions/github_com_Jaruvat303_cashlog_pkg_response.PaginationMeta"
+                    "$ref": "#/definitions/response.PaginationMeta"
                 },
                 "success": {
                     "type": "boolean",
@@ -1638,7 +1745,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Jaruvat303_cashlog_pkg_response.PaginationMeta": {
+        "response.PaginationMeta": {
             "type": "object",
             "properties": {
                 "current_page": {

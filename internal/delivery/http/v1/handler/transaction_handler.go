@@ -88,6 +88,39 @@ func (h *TransactionHandler) UplaodSlipAndLog(c *fiber.Ctx) error {
 	return response.Success(c, fiber.StatusCreated, "Transaction processed successfully", dtoResult)
 }
 
+// ParseVoiceExpense แปลงข้อความที่ถอดจากเสียงพูดเป็น Draft รายจ่าย (ยังไม่บันทึกลงฐานข้อมูล)
+// @Summary แปลงข้อความคำพูดเป็น Draft รายจ่ายด้วย AI
+// @Description รับข้อความจาก Speech-to-Text บนเครื่องผู้ใช้ แล้วให้ Gemini แยกยอดเงิน โน้ต และจับคู่หมวดหมู่รายจ่ายจริงในระบบเพื่อแสดงพรีวิวก่อนบันทึก
+// @Tags Transaction
+// @Accept json
+// @Produce json
+// @Param request body dto.ParseVoiceInput true "ข้อความที่ถอดจากเสียงพูด"
+// @Success 200 {object} response.JsonResponse[dto.VoiceDraftResponse] "Voice expense parsed successfully"
+// @Failure 400 {object} dto.ErrorResponseDTO "Bad Request <br>error_code: BAD_REQUEST_PARAMETERS or INVALID_INPUT_PARAMETERS"
+// @Failure 422 {object} dto.ErrorResponseDTO "Unprocessable Entity <br>error_code: VOICE_PARSE_FAILED"
+// @Failure 502 {object} dto.ErrorResponseDTO "Bad Gateway <br>error_code: GEMINI_SERVICE_ERROR"
+// @Failure 503 {object} dto.ErrorResponseDTO "Service Unavailable <br>error_code: GEMINI_QUOTA_EXHAUSTED"
+// @Router /transactions/parse-voice [post]
+func (h *TransactionHandler) ParseVoiceExpense(c *fiber.Ctx) error {
+	ctx := c.UserContext()
+
+	var input dto.ParseVoiceInput
+	if err := c.BodyParser(&input); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format.")
+	}
+
+	if err := validate.ValidateStruct(&input); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Validation failed for the request data.")
+	}
+
+	draft, err := h.txUsecase.ParseVoiceExpense(ctx, input.Transcript)
+	if err != nil {
+		return err
+	}
+
+	return response.Success(c, fiber.StatusOK, "Voice expense parsed successfully", dto.MapToVoiceDraftResponse(draft))
+}
+
 // CreateTransaction สำหรับสร้างธุรกรรม income/expense แบบ manual (ไม่ผ่านสลิป)
 // @Summary สร้างธุรกรรม income/expense แบบ manual
 // @Description สร้างธุรกรรม income หรือ expense ด้วยตนเอง โดยต้องระบุ account_id ที่ active อยู่

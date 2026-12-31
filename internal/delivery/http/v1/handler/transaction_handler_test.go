@@ -592,3 +592,74 @@ func TestGlobalErrorHandler_NewMappings(t *testing.T) {
 		mockUsecase.AssertExpectations(t)
 	})
 }
+
+func TestParseVoiceExpenseHandler(t *testing.T) {
+	tests := []struct {
+		name           string
+		payload        string
+		setupMock      func(uc *domain.TransactionUsecaseMock)
+		expectedStatus int
+		expectedBody   string
+	}{
+		{
+			name:    "1. Success - returns parsed draft with category",
+			payload: `{"transcript":"ซื้อกาแฟเย็น 65 บาท"}`,
+			setupMock: func(uc *domain.TransactionUsecaseMock) {
+				uc.On("ParseVoiceExpense", mock.Anything, "ซื้อกาแฟเย็น 65 บาท").Return(&domain.VoiceExpenseDraft{
+					Amount: 65,
+					Note:   "กาแฟเย็น",
+					Category: &domain.Category{
+						ID:       3,
+						Name:     "อาหารและเครื่องดื่ม",
+						Type:     domain.TransactionTypeExpense,
+						IconKey:  "utensils",
+						ColorHex: "#EF4444",
+					},
+					RawTranscript: "ซื้อกาแฟเย็น 65 บาท",
+				}, nil)
+			},
+			expectedStatus: fiber.StatusOK,
+			expectedBody:   `"note":"กาแฟเย็น"`,
+		},
+		{
+			name:           "2. Validation failed - empty transcript",
+			payload:        `{"transcript":""}`,
+			setupMock:      func(uc *domain.TransactionUsecaseMock) {},
+			expectedStatus: fiber.StatusBadRequest,
+			expectedBody:   `"error_code":"BAD_REQUEST_PARAMETERS"`,
+		},
+		{
+			name:    "3. Unprocessable entity - ErrVoiceParseFailed maps to 422 VOICE_PARSE_FAILED",
+			payload: `{"transcript":"ซื้อกาแฟ"}`,
+			setupMock: func(uc *domain.TransactionUsecaseMock) {
+				uc.On("ParseVoiceExpense", mock.Anything, "ซื้อกาแฟ").Return(nil, domain.ErrVoiceParseFailed)
+			},
+			expectedStatus: fiber.StatusUnprocessableEntity,
+			expectedBody:   `"error_code":"VOICE_PARSE_FAILED"`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockUsecase := new(domain.TransactionUsecaseMock)
+			mockLog := logger.NewNopLogger()
+			app := newTestApp(mockLog)
+
+			tt.setupMock(mockUsecase)
+
+			txHandler := handler.NewTransactionHandler(mockUsecase, mockLog)
+			app.Post("/api/v1/transactions/parse-voice", txHandler.ParseVoiceExpense)
+
+			req := httptest.NewRequest("POST", "/api/v1/transactions/parse-voice", bytes.NewBufferString(tt.payload))
+			req.Header.Set("Content-Type", "application/json")
+
+			resp, err := app.Test(req, -1)
+			assert.NoError(t, err)
+			assert.Equal(t, tt.expectedStatus, resp.StatusCode)
+
+			bodyBytes, _ := io.ReadAll(resp.Body)
+			assert.Contains(t, string(bodyBytes), tt.expectedBody)
+			mockUsecase.AssertExpectations(t)
+		})
+	}
+}

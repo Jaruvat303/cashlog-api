@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -657,6 +658,51 @@ func (t *transactionUsecase) SyncTransaction(ctx context.Context, imageBytes []b
 	t.invalidateSummaryCache(ctx, log, newTx.TransactionDate)
 
 	return newTx, nil
+}
+
+// ParseVoiceExpense แปลงข้อความคำพูดเป็น Draft รายจ่ายโดยให้ Gemini แยกยอดเงิน โน้ต และจับคู่หมวดหมู่รายจ่ายจริงจาก DB (ยังไม่บันทึกลง DB)
+func (t *transactionUsecase) ParseVoiceExpense(ctx context.Context, transcript string) (*domain.VoiceExpenseDraft, error) {
+	trimmed := strings.TrimSpace(transcript)
+	if trimmed == "" {
+		return nil, domain.ErrInvalidInput
+	}
+
+	categories, err := t.categoryRepo.GetByType(ctx, domain.TransactionTypeExpense)
+	if err != nil {
+		return nil, err
+	}
+
+	parsed, err := t.geminiRepo.ParseVoiceExpense(ctx, trimmed, categories)
+	if err != nil {
+		return nil, err
+	}
+
+	if parsed == nil || math.IsNaN(parsed.Amount) || math.IsInf(parsed.Amount, 0) || parsed.Amount <= 0 {
+		return nil, domain.ErrVoiceParseFailed
+	}
+
+	var matchedCategory *domain.Category
+	if parsed.CategoryID > 0 {
+		for i := range categories {
+			if categories[i].ID == parsed.CategoryID {
+				catCopy := categories[i]
+				matchedCategory = &catCopy
+				break
+			}
+		}
+	}
+
+	note := strings.TrimSpace(parsed.Note)
+	if runes := []rune(note); len(runes) > 255 {
+		note = string(runes[:255])
+	}
+
+	return &domain.VoiceExpenseDraft{
+		Amount:        math.Round(parsed.Amount*100) / 100,
+		Note:          note,
+		Category:      matchedCategory,
+		RawTranscript: trimmed,
+	}, nil
 }
 
 func NewTransactionUsecase(txRepo domain.TransactionRepository,

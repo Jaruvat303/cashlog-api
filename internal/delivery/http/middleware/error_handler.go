@@ -132,6 +132,11 @@ func NewGlobalErrorHandler(appLogger logger.Logger) fiber.ErrorHandler {
 				errorCode = "SLIP_PARSE_FAILED"
 				clientMessage = "Failed to extract clear transaction details from the slip."
 
+			case errors.Is(err, domain.ErrVoiceParseFailed):
+				statusCode = fiber.StatusUnprocessableEntity
+				errorCode = "VOICE_PARSE_FAILED"
+				clientMessage = "Could not extract a clear expense amount from the voice transcript."
+
 			case errors.Is(err, domain.ErrSlipProcessingInFlight):
 				statusCode = fiber.StatusServiceUnavailable
 				errorCode = "SLIP_PROCESSING_IN_FLIGHT"

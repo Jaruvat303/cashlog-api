@@ -1,6 +1,6 @@
 basePath: /api/v1
 definitions:
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse:
+  dto.AccountResponse:
     properties:
       account_type:
         example: bank
@@ -27,7 +27,7 @@ definitions:
         example: 1000
         type: number
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO:
+  dto.CategoryBreakdownDTO:
     properties:
       category_id:
         type: integer
@@ -42,7 +42,7 @@ definitions:
       total_amount:
         type: number
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse:
+  dto.CategoryResponse:
     properties:
       color_hex:
         example: '#FF0000'
@@ -60,7 +60,7 @@ definitions:
         example: expense
         type: string
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateAccountInput:
+  dto.CreateAccountInput:
     properties:
       account_type:
         enum:
@@ -95,7 +95,7 @@ definitions:
     - matching_keywords
     - name
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateCategoryInput:
+  dto.CreateCategoryInput:
     properties:
       color_hex:
         example: '#FF0000'
@@ -118,7 +118,7 @@ definitions:
     - name
     - type
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransactionInput:
+  dto.CreateTransactionInput:
     properties:
       account_id:
         example: 1
@@ -147,7 +147,7 @@ definitions:
     - amount
     - transaction_type
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransferInput:
+  dto.CreateTransferInput:
     properties:
       amount:
         example: 150.5
@@ -173,15 +173,15 @@ definitions:
     - from_account_id
     - to_account_id
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.DashboardSummaryResponse:
+  dto.DashboardSummaryResponse:
     properties:
       expense:
         items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO'
+          $ref: '#/definitions/dto.CategoryBreakdownDTO'
         type: array
       income:
         items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryBreakdownDTO'
+          $ref: '#/definitions/dto.CategoryBreakdownDTO'
         type: array
       month:
         type: integer
@@ -196,9 +196,9 @@ definitions:
       year:
         type: integer
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.EmptyData:
+  dto.EmptyData:
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO:
+  dto.ErrorResponseDTO:
     properties:
       error_code:
         example: ERROR_CODE_HERE
@@ -210,7 +210,17 @@ definitions:
         example: false
         type: boolean
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionCategoryInfo:
+  dto.ParseVoiceInput:
+    properties:
+      transcript:
+        example: ซื้อกาแฟเย็น 65 บาท
+        maxLength: 300
+        minLength: 1
+        type: string
+    required:
+    - transcript
+    type: object
+  dto.TransactionCategoryInfo:
     properties:
       color_hex:
         example: '#EF4444'
@@ -228,7 +238,7 @@ definitions:
         example: expense
         type: string
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse:
+  dto.TransactionResponse:
     properties:
       account_id:
         example: 1
@@ -238,7 +248,7 @@ definitions:
         type: number
       category:
         allOf:
-        - $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionCategoryInfo'
+        - $ref: '#/definitions/dto.TransactionCategoryInfo'
         description: แนบข้อมูลหมวดหมู่ย่อยแบบ Nested Object
       from_account_id:
         example: 1
@@ -271,7 +281,7 @@ definitions:
         example: expense
         type: string
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendBucketDTO:
+  dto.TrendBucketDTO:
     properties:
       month:
         type: integer
@@ -284,18 +294,18 @@ definitions:
       year:
         type: integer
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendResponse:
+  dto.TrendResponse:
     properties:
       buckets:
         items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendBucketDTO'
+          $ref: '#/definitions/dto.TrendBucketDTO'
         type: array
       granularity:
         type: string
       year:
         type: integer
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateAccountInput:
+  dto.UpdateAccountInput:
     properties:
       account_type:
         enum:
@@ -331,7 +341,7 @@ definitions:
     required:
     - matching_keywords
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateCategoryInput:
+  dto.UpdateCategoryInput:
     properties:
       color_hex:
         example: '#FF0000'
@@ -351,7 +361,7 @@ definitions:
         example: expense
         type: string
     type: object
-  github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateTransactionInput:
+  dto.UpdateTransactionInput:
     properties:
       account_id:
         example: 1
@@ -383,105 +393,129 @@ definitions:
         example: transfer
         type: string
     type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse
-  : properties:
-      data:
-        items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse'
-        type: array
-      message:
+  dto.VoiceDraftResponse:
+    properties:
+      amount:
+        example: 65
+        type: number
+      category:
+        $ref: '#/definitions/dto.TransactionCategoryInfo'
+      note:
+        example: กาแฟเย็น
         type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse
-  : properties:
-      data:
-        items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse'
-        type: array
-      message:
+      raw_transcript:
+        example: ซื้อกาแฟเย็น 65 บาท
         type: string
-      success:
-        example: true
-        type: boolean
     type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse
-  : properties:
-      data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.AccountResponse'
-      message:
-        type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse
-  : properties:
-      data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CategoryResponse'
-      message:
-        type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_DashboardSummaryResponse
-  : properties:
-      data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.DashboardSummaryResponse'
-      message:
-        type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_EmptyData:
+  response.JsonResponse-array_dto_AccountResponse:
     properties:
       data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.EmptyData'
+        items:
+          $ref: '#/definitions/dto.AccountResponse'
+        type: array
       message:
         type: string
       success:
         example: true
         type: boolean
     type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse
-  : properties:
-      data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse'
-      message:
-        type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TrendResponse
-  : properties:
-      data:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TrendResponse'
-      message:
-        type: string
-      success:
-        example: true
-        type: boolean
-    type: object
-  ? github_com_Jaruvat303_cashlog_pkg_response.PaginatedResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse
-  : properties:
+  response.JsonResponse-array_dto_CategoryResponse:
+    properties:
       data:
         items:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.TransactionResponse'
+          $ref: '#/definitions/dto.CategoryResponse'
+        type: array
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_AccountResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.AccountResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_CategoryResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.CategoryResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_DashboardSummaryResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.DashboardSummaryResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_EmptyData:
+    properties:
+      data:
+        $ref: '#/definitions/dto.EmptyData'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_TransactionResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.TransactionResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_TrendResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.TrendResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.JsonResponse-dto_VoiceDraftResponse:
+    properties:
+      data:
+        $ref: '#/definitions/dto.VoiceDraftResponse'
+      message:
+        type: string
+      success:
+        example: true
+        type: boolean
+    type: object
+  response.PaginatedResponse-dto_TransactionResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dto.TransactionResponse'
         type: array
       message:
         type: string
       meta:
-        $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.PaginationMeta'
+        $ref: '#/definitions/response.PaginationMeta'
       success:
         example: true
         type: boolean
     type: object
-  github_com_Jaruvat303_cashlog_pkg_response.PaginationMeta:
+  response.PaginationMeta:
     properties:
       current_page:
         example: 1
@@ -518,23 +552,23 @@ paths:
           description: 'FetchActiveAccounts successful <br>message: FetchActiveAccounts
             successfull'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse'
+            $ref: '#/definitions/response.JsonResponse-array_dto_AccountResponse'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ดึงรายการ Account ที่ใช้งานอยู่
       tags:
       - Account
@@ -548,35 +582,35 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateAccountInput'
+          $ref: '#/definitions/dto.CreateAccountInput'
       produces:
       - application/json
       responses:
         "201":
           description: create account successfull
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_AccountResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid JSON format.  2. Validation failed for the request data.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: สร้าง Account ใหม่
       tags:
       - Account
@@ -598,23 +632,23 @@ paths:
           description: 'Bad Request <br>error_code: INVALID_INPUT_PARAMETERS <br>Message:
             Invalid ID format. The path parameter ''id'' must be a positive integer.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ลบ Account
       tags:
       - Account
@@ -633,36 +667,36 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateAccountInput'
+          $ref: '#/definitions/dto.UpdateAccountInput'
       produces:
       - application/json
       responses:
         "200":
           description: update account successfull
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_AccountResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_AccountResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid ID format (must be a positive integer) 2. Invalid JSON format
             3. Validation failed for the request data'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: อัปเดต Account
       tags:
       - Account
@@ -688,28 +722,28 @@ paths:
           description: 'FetchCategoriesByType successful <br>message: FetchCategoriesByType
             successfull'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-array_github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse'
+            $ref: '#/definitions/response.JsonResponse-array_dto_CategoryResponse'
         "400":
           description: 'Bad Request <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             Invalid query parameter ''type''. Allowed values are ''expense'' or ''income''.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ดึงข้อมูล Category ตามประเภท
       tags:
       - Category
@@ -723,35 +757,35 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateCategoryInput'
+          $ref: '#/definitions/dto.CreateCategoryInput'
       produces:
       - application/json
       responses:
         "201":
           description: create category successfull
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_CategoryResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid JSON format.  2. Validation failed for the request data.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: สร้าง Category ใหม่
       tags:
       - Category
@@ -773,23 +807,23 @@ paths:
           description: 'Bad Request <br>error_code: INVALID_INPUT_PARAMETERS <br>Message:
             Invalid ID format. The path parameter ''id'' must be a positive integer.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ลบ Category
       tags:
       - Category
@@ -808,36 +842,36 @@ paths:
         name: input
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateCategoryInput'
+          $ref: '#/definitions/dto.UpdateCategoryInput'
       produces:
       - application/json
       responses:
         "200":
           description: update category successfull
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_CategoryResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid ID format (must be a positive integer) 2. Invalid JSON format
             3. Validation failed for the request data'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: อัปเดต Category
       tags:
       - Category
@@ -853,35 +887,35 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransactionInput'
+          $ref: '#/definitions/dto.CreateTransactionInput'
       produces:
       - application/json
       responses:
         "201":
           description: Transaction created successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_TransactionResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid JSON format. 2. Validation failed for the request data.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: สร้างธุรกรรม income/expense แบบ manual
       tags:
       - Transaction
@@ -916,23 +950,23 @@ paths:
         "200":
           description: ดึงข้อมูล Transaction สำเร็จ
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.PaginatedResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse'
+            $ref: '#/definitions/response.PaginatedResponse-dto_TransactionResponse'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ดึงข้อมูล Transaction ตามเวลาที่กำหนด
       tags:
       - Transaction
@@ -953,23 +987,23 @@ paths:
         "200":
           description: Transaction deleted successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_EmptyData'
+            $ref: '#/definitions/response.JsonResponse-dto_EmptyData'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid ID format. The path parameter ''id'' must be a positive integer.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ลบข้อมูล Transaction
       tags:
       - Transaction
@@ -989,37 +1023,76 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.UpdateTransactionInput'
+          $ref: '#/definitions/dto.UpdateTransactionInput'
       produces:
       - application/json
       responses:
         "200":
           description: Transaction updated successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_TransactionResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid ID format. The path parameter ''id'' must be a positive integer.
             2. Invalid JSON format. 3. Validation failed for the request data'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: แก้ไขข้อมูล Transaction
+      tags:
+      - Transaction
+  /transactions/parse-voice:
+    post:
+      consumes:
+      - application/json
+      description: รับข้อความจาก Speech-to-Text บนเครื่องผู้ใช้ แล้วให้ Gemini แยกยอดเงิน
+        โน้ต และจับคู่หมวดหมู่รายจ่ายจริงในระบบเพื่อแสดงพรีวิวก่อนบันทึก
+      parameters:
+      - description: ข้อความที่ถอดจากเสียงพูด
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ParseVoiceInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Voice expense parsed successfully
+          schema:
+            $ref: '#/definitions/response.JsonResponse-dto_VoiceDraftResponse'
+        "400":
+          description: 'Bad Request <br>error_code: BAD_REQUEST_PARAMETERS or INVALID_INPUT_PARAMETERS'
+          schema:
+            $ref: '#/definitions/dto.ErrorResponseDTO'
+        "422":
+          description: 'Unprocessable Entity <br>error_code: VOICE_PARSE_FAILED'
+          schema:
+            $ref: '#/definitions/dto.ErrorResponseDTO'
+        "502":
+          description: 'Bad Gateway <br>error_code: GEMINI_SERVICE_ERROR'
+          schema:
+            $ref: '#/definitions/dto.ErrorResponseDTO'
+        "503":
+          description: 'Service Unavailable <br>error_code: GEMINI_QUOTA_EXHAUSTED'
+          schema:
+            $ref: '#/definitions/dto.ErrorResponseDTO'
+      summary: แปลงข้อความคำพูดเป็น Draft รายจ่ายด้วย AI
       tags:
       - Transaction
   /transactions/summary:
@@ -1051,28 +1124,28 @@ paths:
         "200":
           description: Dashboard summary fetched successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_DashboardSummaryResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_DashboardSummaryResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             Invalid query parameter ''scope''. Allowed values are ''monthly'' or ''yearly''.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ดึงข้อมูลสรุปรายรับ-รายจ่ายประจำเดือนหรือรายปี
       tags:
       - Transaction
@@ -1088,36 +1161,36 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.CreateTransferInput'
+          $ref: '#/definitions/dto.CreateTransferInput'
       produces:
       - application/json
       responses:
         "201":
           description: Transfer created successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TransactionResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_TransactionResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Invalid JSON format. 2. Validation failed for the request data. 3.
             from_account_id เท่ากับ to_account_id. 4. category_id ถูกส่งมาสำหรับ transfer'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: สร้างธุรกรรม transfer แบบ manual
       tags:
       - Transaction
@@ -1148,29 +1221,29 @@ paths:
         "200":
           description: Trend data fetched successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_TrendResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_TrendResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             invalid input parameters: granularity must be ''month'' or ''year'' /
             year must be between 2000 and <current+1>'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: ดึงข้อมูลแนวโน้มรายรับ-รายจ่ายสำหรับกราฟแท่ง
       tags:
       - Transaction
@@ -1196,29 +1269,29 @@ paths:
         "201":
           description: Transaction processed successfully
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_pkg_response.JsonResponse-github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto_CategoryResponse'
+            $ref: '#/definitions/response.JsonResponse-dto_CategoryResponse'
         "400":
           description: 'Bad Request  <br>error_code: INVALID_INPUT_PARAMETERS <br>message:
             1. Missing required form field ''local_image_name'' 2. Missing required
             file ''image'' in multipart/form-data request.'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "499":
           description: 'Client Closed Request  <br>error_code: REQUEST_CANCELED <br>message:
             The request was canceled by the user'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "500":
           description: 'Internal Server Error <br>error_code: INTERNAL_SERVER_ERROR
             or INTERNAL_DATABASE_ERROR <br>message: Something went wrong, please try
             again later'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
         "504":
           description: 'Gateway Timeout <br>error_code: DATABASE_TIMEOUT <br>message:
             The database operation timed out, please try again'
           schema:
-            $ref: '#/definitions/github_com_Jaruvat303_cashlog_internal_delivery_http_v1_dto.ErrorResponseDTO'
+            $ref: '#/definitions/dto.ErrorResponseDTO'
       summary: อัปโหลดสลิปและบันทึก Transaction
       tags:
       - Transaction
